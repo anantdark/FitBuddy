@@ -1316,6 +1316,8 @@ fun MainScreen(
         WorkoutLogDialog(
             state = workoutLogState,
             initialDraft = editing.draft,
+            initialTimestamp = editing.timestamp,
+            realToday = realToday,
             pickerExercises = exercisePickerExercises,
             exerciseUsages = exerciseUsages,
             bodyPartFilters = exerciseCatalogBodyParts,

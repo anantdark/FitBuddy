@@ -57,7 +57,9 @@ data class ExerciseDraft(
 data class WorkoutDraft(
     val name: String = DEFAULT_NAME,
     val durationMinutes: Int = DEFAULT_DURATION_MINUTES,
-    val exercises: List<ExerciseDraft> = emptyList()
+    val exercises: List<ExerciseDraft> = emptyList(),
+    /** Log time chosen in the editor; null keeps the entry's existing/active-day time. */
+    val timestamp: Long? = null
 ) {
     /** True when the user left the placeholder title (AI naming may replace it on save). */
     fun hasDefaultName(): Boolean = name.trim().equals(DEFAULT_NAME, ignoreCase = true)

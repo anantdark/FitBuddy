@@ -1280,7 +1280,8 @@ class FitnessRepository(
         sessionId: Int,
         exerciseLogId: Int?,
         draft: WorkoutDraft,
-        weightKg: Double
+        weightKg: Double,
+        timestamp: Long? = null
     ): WorkoutCaloriesResponse {
         val existingSession = workoutSessionDao.getById(sessionId)
             ?: error("This workout no longer exists")
@@ -1296,6 +1297,8 @@ class FitnessRepository(
         workoutSessionDao.insert(
             existingSession.copy(
                 name = enriched.name,
+                timestamp = timestamp ?: existingSession.timestamp,
+                dateString = timestamp?.let(DateUtils::format) ?: existingSession.dateString,
                 durationMinutes = result.durationMinutes,
                 caloriesBurned = result.caloriesBurned
             )
@@ -1305,6 +1308,8 @@ class FitnessRepository(
             exerciseLogDao.getById(exerciseLogId)?.let { existingLog ->
                 val updated = existingLog.copy(
                     activityName = enriched.name,
+                    timestamp = timestamp ?: existingLog.timestamp,
+                    dateString = timestamp?.let(DateUtils::format) ?: existingLog.dateString,
                     caloriesBurned = result.caloriesBurned,
                     durationMinutes = result.durationMinutes,
                     iconTopic = LogIconTopic.normalizeExercise(result.iconTopic)
@@ -1325,7 +1330,8 @@ class FitnessRepository(
     suspend fun upgradeExerciseLogToWorkout(
         exerciseLogId: Int,
         draft: WorkoutDraft,
-        weightKg: Double
+        weightKg: Double,
+        timestamp: Long? = null
     ): WorkoutCaloriesResponse {
         val existingLog = exerciseLogDao.getById(exerciseLogId)
             ?: error("This exercise log no longer exists")
@@ -1338,8 +1344,8 @@ class FitnessRepository(
         val sessionId = workoutSessionDao.insert(
             WorkoutSession(
                 name = enriched.name,
-                timestamp = existingLog.timestamp,
-                dateString = existingLog.dateString,
+                timestamp = timestamp ?: existingLog.timestamp,
+                dateString = timestamp?.let(DateUtils::format) ?: existingLog.dateString,
                 durationMinutes = result.durationMinutes,
                 caloriesBurned = result.caloriesBurned,
                 exerciseLogId = exerciseLogId
@@ -1350,6 +1356,8 @@ class FitnessRepository(
 
         val updatedLog = existingLog.copy(
             activityName = enriched.name,
+            timestamp = timestamp ?: existingLog.timestamp,
+            dateString = timestamp?.let(DateUtils::format) ?: existingLog.dateString,
             caloriesBurned = result.caloriesBurned,
             durationMinutes = result.durationMinutes,
             iconTopic = LogIconTopic.normalizeExercise(result.iconTopic)
