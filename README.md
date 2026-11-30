@@ -62,6 +62,13 @@
       <br />
       <code>No. 1003 · OG SUPPORTER</code>
     </td>
+    <td align="center" valign="top" width="260">
+      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/vincefickoo.jpg" width="200" height="200" alt="Vincefickoo" />
+      <br />
+      <strong>VINCEFICKOO</strong>
+      <br />
+      <code>No. 1004 · OG SUPPORTER</code>
+    </td>
   </tr>
 </table>
 
