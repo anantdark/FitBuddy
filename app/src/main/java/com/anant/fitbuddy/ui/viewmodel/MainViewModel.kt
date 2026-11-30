@@ -277,6 +277,8 @@ data class WorkoutEditUiState(
     val exerciseLogId: Int,
     val sessionId: Int,
     val draft: WorkoutDraft,
+    /** Current log time of the entry (clones start on today); editable via the date field. */
+    val timestamp: Long,
     /** When true, Save inserts a new today entry instead of updating the source row. */
     val isClone: Boolean = false
 )
@@ -1016,8 +1018,11 @@ class MainViewModel(
                 val signupDate = current.signupDate.ifBlank { null }
                 // First thank-you waits a few days after install; don't advance last-seen
                 // early or newcomers would be skipped when the delay finally elapses.
-                val pastInstallDelay = lastSeenDate != null ||
-                    DonorListRepository.isPastThankYouInstallDelay(signupDate)
+                // signupDate comes from the earliest log date, which can be backdated, so
+                // the real install time is the floor.
+                val pastInstallDelay = DonorListRepository.isPastThankYouInstallDelay(installDate()) &&
+                    (lastSeenDate != null ||
+                        DonorListRepository.isPastThankYouInstallDelay(signupDate))
                 if (pastInstallDelay) {
                     val newcomers = donorListRepository.newDisplayableDonors(
                         file = file,
@@ -1037,6 +1042,12 @@ class MainViewModel(
             }
         }
     }
+
+    private fun installDate(): String? = runCatching {
+        val millis = app.packageManager.getPackageInfo(app.packageName, 0).firstInstallTime
+        java.time.Instant.ofEpochMilli(millis)
+            .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+    }.getOrNull()
 
     fun maybeShowEveningDonateReminder() {
         val s = settings.value
@@ -1691,8 +1702,8 @@ class MainViewModel(
             AiProvider.OPENROUTER -> "https://openrouter.ai/api/v1/chat/completions"
             AiProvider.GEMINI ->
                 "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-            AiProvider.OLLAMA -> baseUrl.trim().trimEnd('/') + "/v1/chat/completions"
-            AiProvider.CUSTOM -> baseUrl.trim().trimEnd('/') + "/v1/chat/completions"
+            AiProvider.OLLAMA -> AppSettings.openAiCompatApiUrl(AppSettings.normalizeOpenAiCompatBaseUrl(baseUrl), "chat/completions")
+            AiProvider.CUSTOM -> AppSettings.openAiCompatApiUrl(AppSettings.normalizeOpenAiCompatBaseUrl(baseUrl), "chat/completions")
             AiProvider.OPENAI -> "https://api.openai.com/v1/chat/completions"
         }
         val auth = apiKey.takeIf { it.isNotBlank() }?.let { "Bearer $it" }
@@ -2399,6 +2410,7 @@ class MainViewModel(
             if (details != null) {
                 _editingWorkout.value = WorkoutEditUiState(
                     exerciseLogId = log.id,
+                    timestamp = log.timestamp,
                     sessionId = details.session.id,
                     draft = WorkoutDraft(
                         name = details.session.name,
@@ -2423,6 +2435,7 @@ class MainViewModel(
                 // cardio draft so the user can edit name/duration or add exercises.
                 _editingWorkout.value = WorkoutEditUiState(
                     exerciseLogId = log.id,
+                    timestamp = log.timestamp,
                     sessionId = 0,
                     draft = WorkoutDraft(
                         name = log.activityName,
@@ -2467,12 +2480,12 @@ class MainViewModel(
         _workoutLog.update { WorkoutLogUiState(isSaving = true) }
         viewModelScope.launch {
             val weightKg = currentWeightKg()
-            val todayTs = DateUtils.timestampOnDate(_realToday.value)
+            val ts = draft.timestamp ?: DateUtils.timestampOnDate(_realToday.value)
             runCatching {
                 repository.logWorkoutSession(
                     draft,
                     weightKg,
-                    timestamp = todayTs
+                    timestamp = ts
                 )
             }
                 .onSuccess { result ->
@@ -2506,14 +2519,16 @@ class MainViewModel(
                     repository.upgradeExerciseLogToWorkout(
                         exerciseLogId = editing.exerciseLogId,
                         draft = draft,
-                        weightKg = weightKg
+                        weightKg = weightKg,
+                        timestamp = draft.timestamp
                     )
                 } else {
                     repository.updateWorkoutSession(
                         sessionId = editing.sessionId,
                         exerciseLogId = editing.exerciseLogId,
                         draft = draft,
-                        weightKg = weightKg
+                        weightKg = weightKg,
+                        timestamp = draft.timestamp
                     )
                 }
             }
@@ -4097,6 +4112,7 @@ class MainViewModel(
                 exerciseLogId = 0,
                 sessionId = 0,
                 draft = draft,
+                timestamp = DateUtils.timestampOnDate(_realToday.value),
                 isClone = true
             )
         }

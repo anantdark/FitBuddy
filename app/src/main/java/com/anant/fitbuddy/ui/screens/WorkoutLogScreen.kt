@@ -31,6 +31,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import com.anant.fitbuddy.ui.components.Button
+import com.anant.fitbuddy.ui.components.LogDateField
+import com.anant.fitbuddy.util.DateUtils
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -87,6 +89,8 @@ private fun weightPresets(units: UnitSystem) =
 fun WorkoutLogDialog(
     state: WorkoutLogUiState,
     initialDraft: WorkoutDraft? = null,
+    initialTimestamp: Long? = null,
+    realToday: String = DateUtils.today(),
     pickerExercises: List<CatalogExercise>,
     exerciseUsages: List<ExerciseUsage> = emptyList(),
     bodyPartFilters: List<String> = emptyList(),
@@ -129,6 +133,7 @@ fun WorkoutLogDialog(
         // existing workout. Otherwise per-exercise duration edits never refresh the total (HC).
         var durationTouched by remember { mutableStateOf(false) }
         var showDurationEdit by remember { mutableStateOf(isEditing) }
+        var logTimestamp by remember { mutableStateOf(initialTimestamp) }
         var showPicker by remember { mutableStateOf(false) }
         var pendingExercise by remember { mutableStateOf<CatalogExercise?>(null) }
 
@@ -186,7 +191,8 @@ fun WorkoutLogDialog(
                                 WorkoutDraft(
                                     name = sessionName.trim(),
                                     durationMinutes = duration,
-                                    exercises = exercises.toList()
+                                    exercises = exercises.toList(),
+                                    timestamp = logTimestamp
                                 )
                             )
                         }
@@ -215,6 +221,17 @@ fun WorkoutLogDialog(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                logTimestamp?.let { ts ->
+                    item {
+                        LogDateField(
+                            timestamp = ts,
+                            onTimestampChange = { logTimestamp = it },
+                            enabled = !state.isSaving,
+                            realToday = realToday
+                        )
+                    }
+                }
+
                 item {
                     OutlinedTextField(
                         value = sessionName,

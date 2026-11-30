@@ -590,7 +590,7 @@ class RemoteAiDataSource(
         val base = AppSettings.normalizeOpenAiCompatBaseUrl(baseUrl)
         require(base.isNotBlank()) { "Server URL is required to list models" }
         val auth = apiKey.takeIf { it.isNotBlank() }?.let { "Bearer $it" }
-        val response = api.listModels("$base/v1/models", auth)
+        val response = api.listModels(AppSettings.openAiCompatApiUrl(base, "models"), auth)
         val mapped = response.data
             .map { ModelOption(id = it.id, displayName = it.name ?: it.id) }
         return orderByFailoverLadder(ladderProvider, ModelCatalogModality.TEXT, mapped)
@@ -609,7 +609,7 @@ class RemoteAiDataSource(
         val base = AppSettings.normalizeOpenAiCompatBaseUrl(baseUrl)
         require(base.isNotBlank()) { "Server URL is required to list models" }
         val auth = apiKey.takeIf { it.isNotBlank() }?.let { "Bearer $it" }
-        val response = api.listModels("$base/v1/models", auth)
+        val response = api.listModels(AppSettings.openAiCompatApiUrl(base, "models"), auth)
         val visionIds = response.visionCapableIds
         val mapped = response.data
             .filter { it.id in visionIds || isLikelyOllamaVisionModel(it.id) }
@@ -714,7 +714,7 @@ class RemoteAiDataSource(
         val id = modelId.lowercase()
         val tokens = listOf(
             "llava", "bakllava", "vision", "moondream", "minicpm-v", "minicpm_v",
-            "qwen2-vl", "qwen2.5-vl", "qwen2_5_vl", "qwen3-vl", "qwen3.5-vl",
+            "qwen2-vl", "qwen2.5-vl", "qwen2_5_vl", "qwen3-vl", "qwen3.5",
             "llama3.2-vision", "llama-3.2-vision", "gemma3", "gemma4", "gemini"
         )
         return tokens.any { id.contains(it) }
