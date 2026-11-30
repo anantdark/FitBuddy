@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-11",
+  "updatedAt": "2026-11-30",
   "donors": [
     {
       "hash": "146a345312644c125e4ae4aae2ceec64fe10e2da99f451bf8d12e656d4ca460b",
@@ -35,6 +35,18 @@
         {
           "amountUsd": 1.0,
           "at": "2026-11-11"
+        }
+      ]
+    },
+    {
+      "hash": "7edfa76e8e56293dfd4ab30b416e090e7d85710f11853060685e2eaef250d7ca",
+      "name": "Vincefickoo",
+      "photoUrl": "https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/vincefickoo.jpg",
+      "tags": ["og"],
+      "donations": [
+        {
+          "amountUsd": 5.0,
+          "at": "2026-11-30"
         }
       ]
     }
