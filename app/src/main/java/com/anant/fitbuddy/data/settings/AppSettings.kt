@@ -442,9 +442,9 @@ data class AppSettings(
         get() = when (provider) {
             AiProvider.OPENROUTER -> "https://openrouter.ai/api/v1/chat/completions"
             AiProvider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-            AiProvider.OLLAMA -> ollamaEffectiveBaseUrl + "/v1/chat/completions"
+            AiProvider.OLLAMA -> openAiCompatApiUrl(ollamaEffectiveBaseUrl, "chat/completions")
             AiProvider.OPENAI -> "https://api.openai.com/v1/chat/completions"
-            AiProvider.CUSTOM -> customEffectiveBaseUrl + "/v1/chat/completions"
+            AiProvider.CUSTOM -> openAiCompatApiUrl(customEffectiveBaseUrl, "chat/completions")
         }
 
     /**
@@ -701,6 +701,10 @@ data class AppSettings(
         /** Strips whitespace/trailing slashes and a mistaken `/v1` suffix from OpenAI-compat hosts. */
         fun normalizeOpenAiCompatBaseUrl(raw: String): String =
             raw.trim().trimEnd('/').removeSuffix("/v1")
+
+        /** OpenWebUI-style hosts serve the OpenAI API at `/api/...` with no `/v1` segment. */
+        fun openAiCompatApiUrl(base: String, path: String): String =
+            if (base.endsWith("/api")) "$base/$path" else "$base/v1/$path"
 
         /** Default vision model id suggested when pointing Custom at official OpenAI. */
         const val DEFAULT_CUSTOM_MODEL = "gpt-4o"

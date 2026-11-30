@@ -1691,8 +1691,8 @@ class MainViewModel(
             AiProvider.OPENROUTER -> "https://openrouter.ai/api/v1/chat/completions"
             AiProvider.GEMINI ->
                 "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-            AiProvider.OLLAMA -> baseUrl.trim().trimEnd('/') + "/v1/chat/completions"
-            AiProvider.CUSTOM -> baseUrl.trim().trimEnd('/') + "/v1/chat/completions"
+            AiProvider.OLLAMA -> AppSettings.openAiCompatApiUrl(AppSettings.normalizeOpenAiCompatBaseUrl(baseUrl), "chat/completions")
+            AiProvider.CUSTOM -> AppSettings.openAiCompatApiUrl(AppSettings.normalizeOpenAiCompatBaseUrl(baseUrl), "chat/completions")
             AiProvider.OPENAI -> "https://api.openai.com/v1/chat/completions"
         }
         val auth = apiKey.takeIf { it.isNotBlank() }?.let { "Bearer $it" }
