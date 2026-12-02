@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import com.anant.fitbuddy.ui.theme.appCornerRadiusPx
+import com.anant.fitbuddy.ui.theme.ChristmasColors
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import com.anant.fitbuddy.ui.theme.appShape
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import androidx.compose.material.icons.Icons
@@ -98,6 +100,55 @@ val MacroProteinColor = Color(0xFFEF9A9A)
 val MacroCarbsColor = Color(0xFF80CBC4)
 val MacroFatsColor = Color(0xFFFFCC80)
 
+/**
+ * Christmas macro meter: a short wire of round baubles. Lit bulbs glow steadily up to [progress];
+ * the rest stay dim in the same colour so the macro is still readable.
+ */
+@Composable
+fun FestiveMacroMeter(
+    progress: Float,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(14.dp)
+    ) {
+        val count = (size.width / 16.dp.toPx()).toInt().coerceIn(5, 10)
+        val step = size.width / count
+        val radius = min(step * 0.34f, size.height * 0.4f)
+        val y = size.height * 0.62f
+        val wireY = y - radius * 1.15f
+        drawLine(
+            color.copy(alpha = 0.4f),
+            Offset(step * 0.5f, wireY),
+            Offset(size.width - step * 0.5f, wireY),
+            strokeWidth = 1.1.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        val lit = progress.coerceIn(0f, 1f) * count
+        for (i in 0 until count) {
+            val cx = step * (i + 0.5f)
+            val fill = (lit - i).coerceIn(0f, 1f)
+            drawLine(color.copy(alpha = 0.45f), Offset(cx, wireY), Offset(cx, y - radius), 1.dp.toPx())
+            val bulb = if (fill > 0.05f) {
+                color.copy(alpha = 0.55f + 0.45f * fill)
+            } else {
+                color.copy(alpha = 0.16f)
+            }
+            drawCircle(bulb, radius * (0.82f + 0.18f * fill), Offset(cx, y))
+            if (fill > 0.2f) {
+                drawCircle(
+                    Color.White.copy(alpha = 0.5f),
+                    radius * 0.28f,
+                    Offset(cx - radius * 0.3f, y - radius * 0.3f),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun CalorieRing(
     progress: Float, // 0.0f to 1.0f or more if exceeding
@@ -119,6 +170,8 @@ fun CalorieRing(
         label = "progress"
     )
     val mako = isMakoStyle()
+    val festive = isFestiveTheme()
+    val twinklePhase = rememberTwinkleClock()
     val onTarget = remainingKcal != null && kotlin.math.abs(remainingKcal) <= 100
     val goalReached = remainingKcal != null && remainingKcal <= 100
     val ringFull = goalReached
@@ -134,9 +187,14 @@ fun CalorieRing(
     val glyphOn = ringColor
     val glyphOff = androidx.compose.ui.graphics.lerp(scheme.surfaceContainerHighest, ringColor, 0.16f)
     // Green ring: the top-center box is a more saturated green than the other cells.
-    val glyphEnd = if (onTarget) {
-        if (ringFull) androidx.compose.ui.graphics.lerp(TrendGreen, Color(0xFF00FF55), 0.7f) else TrendGreen
-    } else GlyphLedRed
+    val glyphEnd = when {
+        festive -> ChristmasColors.Gold
+        onTarget && ringFull -> androidx.compose.ui.graphics.lerp(TrendGreen, Color(0xFF00FF55), 0.7f)
+        onTarget -> TrendGreen
+        else -> GlyphLedRed
+    }
+    // Over target keeps the single error color so the warning still reads.
+    val bulbPalette = if (festive && ringColor != scheme.error) ChristmasColors.Bulbs else null
 
     Box(
         modifier = modifier,
@@ -146,6 +204,20 @@ fun CalorieRing(
             val available = size.minDimension
             val center = Offset(size.width / 2, size.height / 2)
             val frac = animatedProgress.coerceAtMost(1f)
+
+            if (festive) {
+                drawWreathRing(
+                    center = center,
+                    available = available,
+                    width = strokeWidth,
+                    frac = if (ringFull) 1f else frac,
+                    ringColor = ringColor,
+                    palette = bulbPalette,
+                    headColor = glyphEnd,
+                    phase = twinklePhase.value,
+                )
+                return@Canvas
+            }
 
             if (!mako) {
                 drawRoundedCalorieRing(
@@ -243,6 +315,67 @@ fun CalorieRing(
                 )
             }
         }
+    }
+}
+
+/**
+ * Christmas ring: a wreath of pine needles strung with round bulbs. Lit bulbs twinkle through
+ * the festive palette (or [ringColor] when [palette] is null) up to [frac]; the head bulb is gold.
+ */
+private fun DrawScope.drawWreathRing(
+    center: Offset,
+    available: Float,
+    width: Float,
+    frac: Float,
+    ringColor: Color,
+    palette: List<Color>?,
+    headColor: Color,
+    phase: Float,
+) {
+    val w = width.coerceAtLeast(10f)
+    val r = available / 2f - w / 2f
+    val tau = (2.0 * PI).toFloat()
+    val count = (tau * r / (w * 0.95f)).toInt().coerceIn(24, 56)
+    val needle = ChristmasColors.Evergreen.copy(alpha = 0.4f)
+
+    for (j in 0 until count * 2) {
+        val a = -tau / 4f + j * tau / (count * 2f)
+        val tilt = if (j % 2 == 0) 0.35f else -0.35f
+        val inner = r - w * 0.12f
+        val outer = r + w * 0.46f
+        drawLine(
+            needle,
+            Offset(center.x + cos(a) * inner, center.y + sin(a) * inner),
+            Offset(center.x + cos(a + tilt * 0.12f) * outer, center.y + sin(a + tilt * 0.12f) * outer),
+            strokeWidth = w * 0.09f,
+            cap = StrokeCap.Round,
+        )
+    }
+    drawCircle(needle, r, center, style = Stroke(w * 0.07f))
+
+    val lit = (frac.coerceIn(0f, 1f) * count).toInt().coerceAtMost(count)
+    for (i in 0 until count) {
+        val a = -tau / 4f + i * tau / count
+        val pos = Offset(center.x + cos(a) * r, center.y + sin(a) * r)
+        if (i >= lit) {
+            drawCircle(ringColor.copy(alpha = 0.16f), w * 0.2f, pos)
+            continue
+        }
+        val isHead = i == lit - 1 && frac < 1f
+        val base = if (isHead) headColor else palette?.get(i % palette.size) ?: ringColor
+        val glow = if (isHead) 0.75f + 0.25f * sin(phase * 2f) else bulbTwinkle(i, phase)
+        val bulbR = w * (if (isHead) 0.46f else 0.34f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(base.copy(alpha = 0.5f * glow), Color.Transparent),
+                center = pos,
+                radius = bulbR * 2.3f,
+            ),
+            radius = bulbR * 2.3f,
+            center = pos,
+        )
+        drawCircle(androidx.compose.ui.graphics.lerp(base.copy(alpha = 0.55f), base, glow), bulbR, pos)
+        drawCircle(Color.White.copy(alpha = 0.55f * glow), bulbR * 0.28f, pos + Offset(-bulbR * 0.3f, -bulbR * 0.3f))
     }
 }
 
@@ -639,6 +772,80 @@ fun CustomLineChart(
     }
 }
 
+/**
+ * One day of the Christmas week chart: macro shares stacked as wrapped gifts with a gold ribbon,
+ * a bow and a little snow on the lid. A star marks the selected day.
+ */
+private fun DrawScope.drawGiftColumn(
+    left: Float,
+    baseY: Float,
+    width: Float,
+    height: Float,
+    segments: List<Pair<Float, Color>>,
+    selected: Boolean,
+    snow: Boolean,
+) {
+    val presents = segments.filter { it.first > 0.02f }
+    if (height <= 1f || presents.isEmpty()) {
+        val stub = 8f
+        drawRoundRect(
+            ChristmasColors.Snow.copy(alpha = 0.22f),
+            Offset(left, baseY - stub),
+            Size(width, stub),
+            CornerRadius(3f, 3f),
+        )
+        return
+    }
+    val gap = 3.5f
+    val usable = (height - gap * (presents.size - 1)).coerceAtLeast(4f)
+    var bottom = baseY
+    var lid = baseY
+    presents.forEach { (frac, color) ->
+        val h = (usable * frac).coerceAtLeast(3f)
+        val top = bottom - h
+        val radius = min(width, h) * 0.22f
+        drawRoundRect(color, Offset(left, top), Size(width, h), CornerRadius(radius, radius))
+        val ribbon = (width * 0.16f).coerceIn(2.5f, 7f)
+        drawRect(
+            ChristmasColors.Gold,
+            Offset(left + width / 2f - ribbon / 2f, top),
+            Size(ribbon, h),
+        )
+        val band = (h * 0.18f).coerceIn(2f, 5f)
+        drawRect(
+            ChristmasColors.Gold.copy(alpha = 0.95f),
+            Offset(left, top + h / 2f - band / 2f),
+            Size(width, band),
+        )
+        drawRoundRect(
+            Color.White.copy(alpha = 0.22f),
+            Offset(left + width * 0.12f, top + h * 0.12f),
+            Size(width * 0.16f, h * 0.28f),
+            CornerRadius(radius * 0.4f, radius * 0.4f),
+        )
+        lid = top
+        bottom = top - gap
+    }
+    val cx = left + width / 2f
+    val cap = Path().apply {
+        moveTo(left + 1f, lid + 1.5f)
+        quadraticTo(cx, lid - width * 0.22f, left + width - 1f, lid + 1.5f)
+        close()
+    }
+    if (snow) drawPath(cap, ChristmasColors.Snow.copy(alpha = 0.95f))
+    val bow = width * 0.2f
+    val bowY = lid - bow * 0.55f
+    drawCircle(ChristmasColors.Gold, bow, Offset(cx - bow * 0.8f, bowY))
+    drawCircle(ChristmasColors.Gold, bow, Offset(cx + bow * 0.8f, bowY))
+    drawCircle(ChristmasColors.Cranberry, bow * 0.42f, Offset(cx, bowY + bow * 0.2f))
+    if (selected) {
+        val starY = bowY - bow * 1.7f
+        if (starY > width * 0.3f) {
+            drawTidbit(Tidbit.STAR, Offset(cx, starY), width * 0.78f)
+        }
+    }
+}
+
 /** One day of macros for the week-history stacked bar chart. */
 @Immutable
 data class WeekDayMacroBar(
@@ -670,9 +877,12 @@ fun WeekMacroBarChart(
     var chartSize by remember { mutableStateOf(Size.Zero) }
     var popupDay by remember { mutableStateOf<WeekDayMacroBar?>(null) }
 
+    val festive = isFestiveTheme()
+    val snowing = LocalSnowfallEnabled.current
+    val chartPaddingTop = if (festive) 46f else 28f
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-    val selectedHue = MaterialTheme.colorScheme.primary
+    val selectedHue = if (festive) ChristmasColors.Gold else MaterialTheme.colorScheme.primary
     val emptyBarColor = MaterialTheme.colorScheme.surfaceVariant
     val barCornerPx = appCornerRadiusPx(12f)
     val glowCornerPx = appCornerRadiusPx(18f)
@@ -719,7 +929,7 @@ fun WeekMacroBarChart(
 
             val paddingLeft = 56f
             val paddingRight = 24f
-            val paddingTop = 28f
+            val paddingTop = chartPaddingTop
             val graphWidth = size.width - paddingLeft - paddingRight
             val graphHeight = size.height - paddingTop - paddingBottom
             val stepX = graphWidth / days.size
@@ -745,6 +955,23 @@ fun WeekMacroBarChart(
                     topLeft = Offset(8f, y - 14f),
                     style = TextStyle(color = textColor, fontSize = 10.sp)
                 )
+            }
+
+            if (festive && snowing) {
+                val ground = paddingTop + graphHeight
+                val drift = Path().apply {
+                    moveTo(paddingLeft, ground + 8f)
+                    val mounds = 9
+                    val mound = graphWidth / mounds
+                    for (i in 0 until mounds) {
+                        val x0 = paddingLeft + i * mound
+                        quadraticTo(x0 + mound * 0.5f, ground - 2f, x0 + mound, ground + 8f)
+                    }
+                    lineTo(size.width - paddingRight, ground + 11f)
+                    lineTo(paddingLeft, ground + 11f)
+                    close()
+                }
+                drawPath(drift, ChristmasColors.Snow.copy(alpha = 0.85f))
             }
 
             days.forEachIndexed { idx, day ->
@@ -774,7 +1001,25 @@ fun WeekMacroBarChart(
                     )
                 }
 
-                if (barHeight <= 0f) {
+                if (festive) {
+                    val pCal = (day.proteinG * 4.0).toFloat()
+                    val cCal = (day.carbsG * 4.0).toFloat()
+                    val fCal = (day.fatsG * 9.0).toFloat()
+                    val macroSum = (pCal + cCal + fCal).coerceAtLeast(1f)
+                    drawGiftColumn(
+                        left = left,
+                        baseY = baseY,
+                        width = barWidth,
+                        height = barHeight,
+                        segments = listOf(
+                            (pCal / macroSum) to proteinColor,
+                            (cCal / macroSum) to carbsColor,
+                            (fCal / macroSum) to fatsColor,
+                        ),
+                        selected = isSelected,
+                        snow = snowing,
+                    )
+                } else if (barHeight <= 0f) {
                     val stub = 6f
                     drawRoundRect(
                         color = emptyBarColor.copy(alpha = barAlpha),
@@ -852,9 +1097,9 @@ fun WeekMacroBarChart(
             val barH = if (day.calories <= 0 || maxCalories <= 0f) {
                 0f
             } else {
-                (day.calories / maxCalories) * (chartSize.height - 28f - paddingBottom)
+                (day.calories / maxCalories) * (chartSize.height - chartPaddingTop - paddingBottom)
             }
-            val y = (28f + (chartSize.height - 28f - paddingBottom) - barH - with(density) { 52.dp.toPx() })
+            val y = (chartPaddingTop + (chartSize.height - chartPaddingTop - paddingBottom) - barH - with(density) { 52.dp.toPx() })
                 .coerceAtLeast(4f)
 
             MacroFloatPopup(

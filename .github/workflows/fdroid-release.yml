@@ -74,8 +74,10 @@ jobs:
           # Only feat/fix (AGENTS.md changelog types); feats first, then fixes.
           {
             git log "$RANGE" --pretty=format:'%s' --no-merges \
+              --invert-grep --fixed-strings --grep='[skip ci]' \
               | grep -E '^feat(\(|:| )' || true
             git log "$RANGE" --pretty=format:'%s' --no-merges \
+              --invert-grep --fixed-strings --grep='[skip ci]' \
               | grep -E '^fix(\(|:| )' || true
           } | sed 's/^/• /' | head -15 > "$CHANGELOG_FILE"
           # Fallback if no feat/fix commits found.

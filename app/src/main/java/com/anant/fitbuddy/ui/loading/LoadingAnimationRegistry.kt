@@ -1,6 +1,7 @@
 package com.anant.fitbuddy.ui.loading
 
 import com.anant.fitbuddy.data.settings.AppSettings
+import com.anant.fitbuddy.ui.loading.animations.ChristmasLightsLoadingAnimation
 import com.anant.fitbuddy.ui.loading.animations.DnaHelixHorizontalLoadingAnimation
 import com.anant.fitbuddy.ui.loading.animations.DnaHelixLoadingAnimation
 import com.anant.fitbuddy.ui.loading.animations.JapanRowingLoadingAnimation
@@ -21,6 +22,7 @@ object LoadingAnimationRegistry {
         DnaHelixHorizontalLoadingAnimation,
         JapanRowingLoadingAnimation,
         TirangaInsightLoadingAnimation,
+        ChristmasLightsLoadingAnimation,
     )
 
     fun forSlot(slot: LoadingAnimationSlot): List<LoadingAnimation> =

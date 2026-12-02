@@ -74,6 +74,10 @@ data class BackupSettings(
     val colorTheme: String = AppColorTheme.BRAND.name,
     val fontOption: String = AppFontOption.DEFAULT.name,
     val componentStyle: String = AppComponentStyle.MATERIAL.name,
+    val christmasSnowfall: Boolean = true,
+    val reduceAnimations: Boolean = false,
+    /** Seasonal window whose look was imposed when this backup was taken; blank otherwise. */
+    val seasonalWindowId: String = "",
     val dashboardLayout: String = AppDashboardLayout.EXTENDED.name,
     /** Empty = absent; restore falls back to [loadingAnimationChoice] / [animationsEnabled]. */
     val analyzingAnimationChoice: String = "",
@@ -214,6 +218,8 @@ data class BackupSettings(
                     else -> runCatching { AppComponentStyle.valueOf(componentStyle) }
                         .getOrDefault(AppComponentStyle.MATERIAL)
                 },
+                christmasSnowfall = christmasSnowfall,
+                reduceAnimations = reduceAnimations,
                 dashboardLayout = runCatching { AppDashboardLayout.valueOf(dashboardLayout) }
                     .getOrDefault(AppDashboardLayout.EXTENDED),
                 analyzingAnimationChoice = resolvedSlotChoice(analyzingAnimationChoice, analyzingSlot = true),
@@ -333,6 +339,8 @@ data class BackupSettings(
             colorTheme = settings.colorTheme.name,
             fontOption = settings.fontOption.name,
             componentStyle = settings.componentStyle.name,
+            christmasSnowfall = settings.christmasSnowfall,
+            reduceAnimations = settings.reduceAnimations,
             dashboardLayout = settings.dashboardLayout.name,
             analyzingAnimationChoice = settings.analyzingAnimationChoice,
             insightAnimationChoice = settings.insightAnimationChoice,
