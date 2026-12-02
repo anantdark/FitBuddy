@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "donors": [
     {
       "hash": "146a345312644c125e4ae4aae2ceec64fe10e2da99f451bf8d12e656d4ca460b",
@@ -47,6 +47,17 @@
         {
           "amountUsd": 5.0,
           "at": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "hash": "2ab8e1ef409ffad75899eea77c4ec7f448dd3ce040791b6114fc5ff99aa5dad1",
+      "name": "Prabhu",
+      "photoUrl": "https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/prabhu.jpg",
+      "tags": ["og"],
+      "donations": [
+        {
+          "at": "2026-12-02"
         }
       ]
     }

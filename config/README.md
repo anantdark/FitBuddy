@@ -54,10 +54,16 @@ Pushing an update to `main` is enough; no app release required.
 | `name` | no | Public thank-you / gallery; omit for hash-only (reminder off, no public card) |
 | `photoUrl` | no | Avatar URL (Coil). Missing/fail → letter avatar. Row tap opens trading card. Optional portraits under `config/donors/` via raw GitHub URL |
 | `linkUrl` | no | Profile URL; opened only from the **card flip-side** (styled GitHub / Instagram / site panel) |
-| `tags` | no | Optional labels (e.g. `"og"`). Badge derivation lives in app code |
+| `tags` | no | Optional labels. Badge derivation lives in app code. `"og"` is closed — see below |
 | `donations` | no | Gift history (`amountUsd`, `at`); thank-you uses `at` |
 
 **Supporter number:** `1001 + (0-based index in the `donors` array)`. First entry = **No. 1001**.
+
+### OG tag
+
+`"og"` is closed. Prabhu (No. 1005, added 2026-12-02) is the last OG supporter.
+Do not add the `og` tag on future roster entries unless the maintainer explicitly asks for it.
+Existing OG entries stay as they are.
 
 ### Thank-you / recurring donations
 

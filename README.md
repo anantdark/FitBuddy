@@ -69,6 +69,13 @@
       <br />
       <code>No. 1004 · OG SUPPORTER</code>
     </td>
+    <td align="center" valign="top" width="260">
+      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/prabhu.jpg" width="200" height="200" alt="Prabhu" />
+      <br />
+      <strong>PRABHU</strong>
+      <br />
+      <code>No. 1005 · OG SUPPORTER</code>
+    </td>
   </tr>
 </table>
 

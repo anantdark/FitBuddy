@@ -159,6 +159,7 @@ progress charts, editable meal review, and reusable food presets.
 - For accurate perf testing, run the **release** build (debug Compose is inherently slow).
 
 ## Conventions / gotchas
+- Supporters live in `config/donors.json` (hash with `config/hash_support_id.sh`; never commit a raw Support ID) plus a portrait in `config/donors/`. Prabhu (No. 1005) is the last OG supporter — do not add the `"og"` tag unless the maintainer explicitly asks for it.
 - Keep comments minimal and intent-focused; no narration comments.
 - All serialized DTOs use Moshi codegen (`@JsonClass(generateAdapter = true)`); if adding
   reflective classes, add proguard keeps.
