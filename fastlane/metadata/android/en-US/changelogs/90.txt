@@ -1,0 +1,9 @@
+• feat: add Prabhu to supporters [skip ci]
+• feat: add Vincefickoo to supporters [skip ci]
+• feat: add Vincefickoo to supporters [skip ci]
+• feat: change the date of a logged workout
+• feat: add in-app UI language picker with Spanish, Japanese, and Hindi
+• fix: support OpenWebUI /api endpoints for custom servers
+• fix: stop Health Connect echo loop and permission deadlocks
+• fix: ask before wiping data when installing an older build
+• fix: stop Action Strip turning into Quick S
