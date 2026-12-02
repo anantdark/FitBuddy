@@ -54,7 +54,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.anant.fitbuddy.ui.components.FestiveMacroMeter
 import com.anant.fitbuddy.ui.components.festiveSnowCap
 import com.anant.fitbuddy.ui.theme.appShape
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -502,7 +502,7 @@ private fun InlineMacroBar(
 ) {
     val progress = if (target <= 0) 0f else (consumed.toFloat() / target).coerceIn(0f, 1f)
     val barCap = if (isMakoStyle()) StrokeCap.Butt else StrokeCap.Round
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -558,7 +558,7 @@ private fun MacroRow(state: DashboardUiState) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        val festive = isChristmasStyle()
+        val festive = isFestiveTheme()
         MacroCard(
             label = proteinLabel,
             remaining = state.remainingProtein,
@@ -603,7 +603,7 @@ private fun MacroCard(
     onTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     val progress = if (target <= 0) 0f else (consumed.toFloat() / target).coerceIn(0f, 1f)
     val barCap = if (isMakoStyle()) StrokeCap.Butt else StrokeCap.Round
 
@@ -939,7 +939,7 @@ private fun LegendDot(label: String, color: Color) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        if (isChristmasStyle()) {
+        if (isFestiveTheme()) {
             MacroOrnament(color)
         } else {
             Surface(

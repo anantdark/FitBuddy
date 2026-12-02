@@ -30,7 +30,6 @@ import com.anant.fitbuddy.data.database.AppDatabase
 import com.anant.fitbuddy.data.database.DatabaseDowngradeInfo
 import com.anant.fitbuddy.data.region.RegionDetector
 import com.anant.fitbuddy.data.remote.oauth.OpenRouterOAuth
-import com.anant.fitbuddy.data.settings.AppComponentStyle
 import com.anant.fitbuddy.data.settings.AppSettings
 import com.anant.fitbuddy.data.settings.ThemeCache
 import com.anant.fitbuddy.data.settings.ThemeSnapshot
@@ -329,9 +328,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                     }
-                    if (settings.componentStyle == AppComponentStyle.CHRISTMAS &&
-                        settings.christmasSnowfall
-                    ) {
+                    if (settings.isFestive && settings.christmasSnowfall) {
                         SnowfallOverlay(sleigh = true)
                     }
                 }

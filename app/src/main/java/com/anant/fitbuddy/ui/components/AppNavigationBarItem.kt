@@ -56,6 +56,7 @@ import com.anant.fitbuddy.ui.theme.ChristmasColors
 import com.anant.fitbuddy.ui.theme.ExpressiveMotion
 import com.anant.fitbuddy.ui.theme.LocalReduceMotion
 import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.setValue
@@ -69,6 +70,7 @@ private val IndicatorToLabelGap = 4.dp
 private val IndicatorVerticalOffset = 12.dp
 private val NavItemMinHeight = 80.dp
 private val Sharp = RoundedCornerShape(0.dp)
+private val PillIndicator = RoundedCornerShape(IndicatorHeight / 2)
 /** Christmas indicator: the holly-leaf silhouette scaled to the 56×32 pill. */
 private val HollyIndicator = RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 6.dp)
 
@@ -93,7 +95,7 @@ fun RowScope.AppNavigationBarItem(
         if (!selected) haptics.segment()
         onClick()
     }
-    if (isMakoStyle() || isChristmasStyle()) {
+    if (isMakoStyle() || isFestiveTheme()) {
         MakoNavigationBarItem(
             selected = selected,
             onClick = gatedClick,
@@ -102,7 +104,7 @@ fun RowScope.AppNavigationBarItem(
             enabled = enabled,
             label = label,
             alwaysShowLabel = alwaysShowLabel,
-            festive = isChristmasStyle(),
+            festive = isFestiveTheme(),
             festiveVariant = festiveVariant,
         )
     } else {
@@ -133,7 +135,11 @@ private fun RowScope.MakoNavigationBarItem(
     festiveVariant: Int = 0,
 ) {
     val colors = NavigationBarItemDefaults.colors()
-    val indicatorShape = if (festive) HollyIndicator else Sharp
+    val indicatorShape = when {
+        isMakoStyle() -> Sharp
+        isChristmasStyle() -> HollyIndicator
+        else -> PillIndicator
+    }
     val interactionSource = remember { MutableInteractionSource() }
     var itemWidthPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current

@@ -20,6 +20,7 @@ import com.anant.fitbuddy.crash.CrashReporter
 import com.anant.fitbuddy.data.settings.AppColorTheme
 import com.anant.fitbuddy.data.settings.AppComponentStyle
 import com.anant.fitbuddy.data.settings.AppFontOption
+import com.anant.fitbuddy.data.settings.festiveThemeActive
 
 private val DarkColorScheme = darkColorScheme(
     primary = GreenPrimaryDark,
@@ -113,7 +114,8 @@ fun FitBuddyTheme(
     ) {
         CompositionLocalProvider(
             LocalRippleConfiguration provides primaryRipple,
-            LocalComponentStyle provides componentStyle
+            LocalComponentStyle provides componentStyle,
+            LocalFestiveTheme provides festiveThemeActive(dynamicColor, colorTheme)
         ) {
             content()
         }

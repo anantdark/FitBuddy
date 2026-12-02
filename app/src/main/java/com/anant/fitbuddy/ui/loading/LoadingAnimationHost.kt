@@ -29,7 +29,7 @@ import com.anant.fitbuddy.data.settings.AppSettings
 import com.anant.fitbuddy.ui.loading.animations.ChristmasLightsLoadingAnimation
 import com.anant.fitbuddy.ui.loading.animations.analyzingLabel
 import com.anant.fitbuddy.ui.theme.appShape
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 
 /**
  * Shows a loading animation for [slot] according to [animationChoice]
@@ -43,7 +43,7 @@ fun LoadingAnimationHost(
     label: String? = null,
     captions: List<String>? = null,
 ) {
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     val animation = remember(slot, animationChoice, festive) {
         val christmasPick = festive &&
             animationChoice == AppSettings.LOADING_ANIM_RANDOM &&

@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import com.anant.fitbuddy.ui.theme.ChristmasColors
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import kotlin.math.cos
 import com.anant.fitbuddy.ui.theme.LocalReduceMotion
 import kotlin.math.sin
@@ -95,7 +95,7 @@ fun ConfettiOverlay(
 ) {
     val reduce = LocalReduceMotion.current
     val particleCount = (if (grand) 360 else 120) / (if (reduce) 3 else 1)
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     val pieces = remember(grand, festive, reduce) {
         val raw = if (grand) createCornerBlast(particleCount) else createTopRain(particleCount)
         if (festive) raw.map { it.festive() } else raw

@@ -31,7 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import com.anant.fitbuddy.ui.theme.appCornerRadiusPx
 import com.anant.fitbuddy.ui.theme.ChristmasColors
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import com.anant.fitbuddy.ui.theme.appShape
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import androidx.compose.material.icons.Icons
@@ -170,7 +170,7 @@ fun CalorieRing(
         label = "progress"
     )
     val mako = isMakoStyle()
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     val twinklePhase = rememberTwinkleClock()
     val onTarget = remainingKcal != null && kotlin.math.abs(remainingKcal) <= 100
     val goalReached = remainingKcal != null && remainingKcal <= 100
@@ -877,7 +877,7 @@ fun WeekMacroBarChart(
     var chartSize by remember { mutableStateOf(Size.Zero) }
     var popupDay by remember { mutableStateOf<WeekDayMacroBar?>(null) }
 
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     val snowing = LocalSnowfallEnabled.current
     val chartPaddingTop = if (festive) 46f else 28f
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant

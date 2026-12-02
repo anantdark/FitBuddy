@@ -69,6 +69,13 @@ fun isMakoStyle(): Boolean =
 fun isChristmasStyle(): Boolean =
     LocalComponentStyle.current == AppComponentStyle.CHRISTMAS
 
+/** Festive decorations are on; independent of the corner shape. */
+val LocalFestiveTheme = staticCompositionLocalOf { false }
+
+@Composable
+@ReadOnlyComposable
+fun isFestiveTheme(): Boolean = LocalFestiveTheme.current
+
 /**
  * Control shape: keep the Material default (often a pill) in Material mode;
  * force sharp corners in Mako (M3 ButtonDefaults stay rounded even when theme shapes are sharp).

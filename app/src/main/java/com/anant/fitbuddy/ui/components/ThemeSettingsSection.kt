@@ -143,7 +143,7 @@ fun ThemeSettingsSection(
             )
         }
 
-        AnimatedVisibility(visible = current == AppThemePreset.CHRISTMAS) {
+        AnimatedVisibility(visible = settings.isFestive) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

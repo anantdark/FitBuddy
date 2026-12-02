@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -32,7 +33,7 @@ import androidx.graphics.shapes.Morph
 import com.anant.fitbuddy.ui.haptics.rememberAppHaptics
 import com.anant.fitbuddy.ui.theme.ChristmasColors
 import com.anant.fitbuddy.ui.theme.ExpressiveMotion
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import androidx.compose.runtime.getValue
 
@@ -61,7 +62,7 @@ fun AppSwitch(
             change(next)
         }
     }
-    if (isChristmasStyle()) {
+    if (isFestiveTheme()) {
         ChristmasSwitch(
             checked = checked,
             onCheckedChange = gatedChange,
@@ -171,6 +172,7 @@ private fun ChristmasSwitch(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val trackShape: Shape = if (isMakoStyle()) Sharp else CircleShape
     val trackColor = when {
         !enabled && checked -> scheme.primary.copy(alpha = 0.38f)
         !enabled -> scheme.surfaceVariant.copy(alpha = 0.38f)
@@ -223,8 +225,8 @@ private fun ChristmasSwitch(
             .then(toggleable)
             .width(MakoTrackWidth)
             .height(MakoTrackHeight)
-            .border(1.5.dp, borderColor, CircleShape)
-            .background(trackColor, CircleShape),
+            .border(1.5.dp, borderColor, trackShape)
+            .background(trackColor, trackShape),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(

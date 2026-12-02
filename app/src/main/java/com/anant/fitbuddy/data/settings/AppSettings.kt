@@ -57,8 +57,8 @@ enum class AppFontOption {
 /**
  * Component chrome (corners / silhouette). Independent of color theme and font when mixed by
  * hand in Advanced; the theme presets ([AppThemePreset]) set all three together.
- * Mako is sharp, flat panels and controls. Christmas has its own holly-leaf corners, bauble
- * controls, spring motion and festive decorations.
+ * Mako is sharp, flat panels and controls. Christmas has its own holly-leaf corners. Festive
+ * decorations belong to the Christmas color theme, not to any shape.
  */
 enum class AppComponentStyle {
     MATERIAL,
@@ -72,6 +72,10 @@ enum class AppComponentStyle {
         CHRISTMAS -> R.string.settings_christmas
     }
 }
+
+/** Festive decorations follow the Christmas palette only; shape (corners) never affects them. */
+fun festiveThemeActive(dynamicColor: Boolean, colorTheme: AppColorTheme): Boolean =
+    !dynamicColor && colorTheme == AppColorTheme.CHRISTMAS
 
 /**
  * Home dashboard density.
@@ -193,7 +197,7 @@ data class AppSettings(
      * Mixable with [dynamicColor] / [colorTheme] / [fontOption].
      */
     val componentStyle: AppComponentStyle = AppComponentStyle.MATERIAL,
-    /** Snowfall over the app while [componentStyle] is [AppComponentStyle.CHRISTMAS]. */
+    /** Snowfall over the app while the Christmas theme is active ([isFestive]). */
     val christmasSnowfall: Boolean = true,
     /** Tones down decorative motion (twinkles, sleigh, snow shake, bounces). Off by default. */
     val reduceAnimations: Boolean = false,
@@ -373,6 +377,9 @@ data class AppSettings(
 
     val displayFirstName: String
         get() = firstName.trim()
+
+    val isFestive: Boolean
+        get() = festiveThemeActive(dynamicColor, colorTheme)
 
     /** True when a first name has been saved (greeting / name prompt gate). */
     val hasUserName: Boolean

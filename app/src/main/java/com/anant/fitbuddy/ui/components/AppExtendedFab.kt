@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.anant.fitbuddy.ui.theme.LocalReduceMotion
 import com.anant.fitbuddy.ui.theme.appControlShape
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import kotlinx.coroutines.delay
 
 /** Primary "Log" FAB. Christmas: cranberry pill with a periodic jingle-bell icon wiggle. */
@@ -28,7 +28,7 @@ fun AppExtendedFab(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val festive = isChristmasStyle()
+    val festive = isFestiveTheme()
     val scheme = MaterialTheme.colorScheme
     val jingle = remember { Animatable(0f) }
     val reduce = LocalReduceMotion.current

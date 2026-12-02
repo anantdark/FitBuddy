@@ -46,8 +46,7 @@ import com.anant.fitbuddy.ui.components.AppNavigationBarItem
 import com.anant.fitbuddy.ui.components.AppExtendedFab
 import com.anant.fitbuddy.ui.components.ChristmasLightsGarland
 import com.anant.fitbuddy.ui.components.festiveSnowCap
-import com.anant.fitbuddy.ui.theme.isChristmasStyle
-import com.anant.fitbuddy.data.settings.AppComponentStyle
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import com.anant.fitbuddy.ui.components.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -705,7 +704,7 @@ fun MainScreen(
                 if (selectedTab == Tab.DASHBOARD && settings.hasUserName) {
                     TopAppBar(
                         title = {
-                            val festive = isChristmasStyle()
+                            val festive = isFestiveTheme()
                             Column {
                                 Text(dashboardGreeting(context, settings.displayFirstName, festive = festive))
                                 if (festive) {
@@ -756,7 +755,7 @@ fun MainScreen(
                         }
                     )
                 }
-                if (isChristmasStyle()) {
+                if (isFestiveTheme()) {
                     ChristmasLightsGarland()
                 }
                 }
@@ -764,7 +763,7 @@ fun MainScreen(
             bottomBar = {
                 NavigationBar(
                     modifier = Modifier.festiveSnowCap(
-                        enabled = isChristmasStyle(),
+                        enabled = isFestiveTheme(),
                         depth = 11.dp,
                     )
                 ) {
