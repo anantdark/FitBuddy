@@ -13,7 +13,7 @@ import com.anant.fitbuddy.data.settings.AppColorTheme
 object Catppuccin {
 
     fun colorScheme(theme: AppColorTheme): ColorScheme? = when (theme) {
-        AppColorTheme.BRAND -> null
+        AppColorTheme.BRAND, AppColorTheme.CHRISTMAS -> null
         AppColorTheme.CATPPUCCIN_LATTE -> Latte
         AppColorTheme.CATPPUCCIN_FRAPPE -> Frappe
         AppColorTheme.CATPPUCCIN_MACCHIATO -> Macchiato

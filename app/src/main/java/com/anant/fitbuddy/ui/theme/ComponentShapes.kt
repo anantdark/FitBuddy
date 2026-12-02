@@ -33,15 +33,41 @@ val MakoAppShapes = Shapes(
     extraLarge = SharpCorner
 )
 
+/**
+ * Holly-leaf corners: big on one diagonal, tiny on the other. Christmas panels read like leaves
+ * and gift tags instead of Material's even radii or Mako's flat rectangles.
+ */
+fun hollyShape(corner: Dp): RoundedCornerShape = RoundedCornerShape(
+    topStart = corner * 1.5f,
+    topEnd = corner * 0.3f,
+    bottomEnd = corner * 1.5f,
+    bottomStart = corner * 0.3f,
+)
+
+val ChristmasAppShapes = Shapes(
+    extraSmall = hollyShape(8.dp),
+    small = hollyShape(10.dp),
+    medium = hollyShape(14.dp),
+    large = hollyShape(18.dp),
+    extraLarge = hollyShape(24.dp)
+)
+
 fun shapesFor(style: AppComponentStyle): Shapes = when (style) {
     AppComponentStyle.MATERIAL -> MaterialAppShapes
     AppComponentStyle.MAKO -> MakoAppShapes
+    AppComponentStyle.CHRISTMAS -> ChristmasAppShapes
 }
 
+/** Sharp Mako silhouette. Christmas has its own holly-leaf silhouette ([isChristmasStyle]). */
 @Composable
 @ReadOnlyComposable
 fun isMakoStyle(): Boolean =
     LocalComponentStyle.current == AppComponentStyle.MAKO
+
+@Composable
+@ReadOnlyComposable
+fun isChristmasStyle(): Boolean =
+    LocalComponentStyle.current == AppComponentStyle.CHRISTMAS
 
 /**
  * Control shape: keep the Material default (often a pill) in Material mode;
@@ -56,14 +82,13 @@ fun appControlShape(materialDefault: Shape): Shape =
  * Use instead of hard-coded [RoundedCornerShape] so Mako mode stays sharp.
  */
 @Composable
-fun appShape(corner: Dp): Shape =
-    if (isMakoStyle()) {
-        SharpCorner
-    } else {
-        RoundedCornerShape(corner)
-    }
+fun appShape(corner: Dp): Shape = when (LocalComponentStyle.current) {
+    AppComponentStyle.MAKO -> SharpCorner
+    AppComponentStyle.CHRISTMAS -> hollyShape(corner)
+    AppComponentStyle.MATERIAL -> RoundedCornerShape(corner)
+}
 
-/** Asymmetric corners (e.g. chat bubbles); all zero in Mako mode. */
+/** Asymmetric corners (e.g. chat bubbles); all zero in Mako mode, as given otherwise. */
 @Composable
 fun appShape(
     topStart: Dp,

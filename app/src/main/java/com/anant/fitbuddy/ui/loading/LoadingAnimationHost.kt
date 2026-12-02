@@ -25,8 +25,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.anant.fitbuddy.R
+import com.anant.fitbuddy.data.settings.AppSettings
+import com.anant.fitbuddy.ui.loading.animations.ChristmasLightsLoadingAnimation
 import com.anant.fitbuddy.ui.loading.animations.analyzingLabel
 import com.anant.fitbuddy.ui.theme.appShape
+import com.anant.fitbuddy.ui.theme.isChristmasStyle
 
 /**
  * Shows a loading animation for [slot] according to [animationChoice]
@@ -40,8 +43,16 @@ fun LoadingAnimationHost(
     label: String? = null,
     captions: List<String>? = null,
 ) {
-    val animation = remember(slot, animationChoice) {
-        LoadingAnimationRegistry.resolve(slot, animationChoice)
+    val festive = isChristmasStyle()
+    val animation = remember(slot, animationChoice, festive) {
+        val christmasPick = festive &&
+            animationChoice == AppSettings.LOADING_ANIM_RANDOM &&
+            slot in ChristmasLightsLoadingAnimation.slots
+        if (christmasPick) {
+            ChristmasLightsLoadingAnimation
+        } else {
+            LoadingAnimationRegistry.resolve(slot, animationChoice)
+        }
     }
 
     if (animation == null) {

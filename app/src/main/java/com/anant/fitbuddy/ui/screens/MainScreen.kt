@@ -35,17 +35,19 @@ import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import com.anant.fitbuddy.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.anant.fitbuddy.ui.theme.appControlShape
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.anant.fitbuddy.ui.components.AppNavigationBarItem
+import com.anant.fitbuddy.ui.components.AppExtendedFab
+import com.anant.fitbuddy.ui.components.ChristmasLightsGarland
+import com.anant.fitbuddy.ui.components.festiveSnowCap
+import com.anant.fitbuddy.ui.theme.isChristmasStyle
+import com.anant.fitbuddy.data.settings.AppComponentStyle
 import com.anant.fitbuddy.ui.components.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -699,10 +701,22 @@ fun MainScreen(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
+                Column {
                 if (selectedTab == Tab.DASHBOARD && settings.hasUserName) {
                     TopAppBar(
                         title = {
-                            Text(dashboardGreeting(context, settings.displayFirstName))
+                            val festive = isChristmasStyle()
+                            Column {
+                                Text(dashboardGreeting(context, settings.displayFirstName, festive = festive))
+                                if (festive) {
+                                    Text(
+                                        text = christmasCountdown(context),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.tertiary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                         },
                         navigationIcon = {
                             MainTopBarTelegramButton(
@@ -742,12 +756,22 @@ fun MainScreen(
                         }
                     )
                 }
+                if (isChristmasStyle()) {
+                    ChristmasLightsGarland()
+                }
+                }
             },
             bottomBar = {
-                NavigationBar {
+                NavigationBar(
+                    modifier = Modifier.festiveSnowCap(
+                        enabled = isChristmasStyle(),
+                        depth = 11.dp,
+                    )
+                ) {
                     Tab.entries.forEach { tab ->
                         AppNavigationBarItem(
                             selected = selectedTab == tab,
+                            festiveVariant = tab.ordinal,
                             onClick = {
                                 dismissKeyboard()
                                 selectedTab = tab
@@ -762,17 +786,14 @@ fun MainScreen(
             },
             floatingActionButton = {
                 if (selectedTab == Tab.DASHBOARD && !showWeekHistory) {
-                    ExtendedFloatingActionButton(
+                    AppExtendedFab(
                         onClick = {
                             dismissKeyboard()
                             haptics.confirm()
                             showLogHub = true
                         },
-                        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                        text = { Text(stringResource(R.string.log_log)) },
-                        shape = appControlShape(
-                            FloatingActionButtonDefaults.extendedFabShape
-                        )
+                        icon = Icons.Filled.Add,
+                        text = stringResource(R.string.log_log),
                     )
                 }
             }
@@ -914,17 +935,14 @@ fun MainScreen(
                         )
                     },
                     floatingActionButton = {
-                        ExtendedFloatingActionButton(
+                        AppExtendedFab(
                             onClick = {
                                 dismissKeyboard()
                                 haptics.confirm()
                                 showLogHub = true
                             },
-                            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                            text = { Text(stringResource(R.string.log_log)) },
-                            shape = appControlShape(
-                                FloatingActionButtonDefaults.extendedFabShape
-                            )
+                            icon = Icons.Filled.Add,
+                            text = stringResource(R.string.log_log),
                         )
                     }
                 ) { innerPadding ->
@@ -1961,12 +1979,47 @@ private fun ClarificationDialog(
     )
 }
 
-private fun dashboardGreeting(context: android.content.Context, firstName: String): String {
-    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-    val period = when (hour) {
-        in 5..11 -> context.getString(R.string.main_good_morning)
-        in 12..16 -> context.getString(R.string.main_good_afternoon)
-        in 17..20 -> context.getString(R.string.main_good_evening)
+private fun christmasCountdown(context: android.content.Context): String {
+    val today = java.time.LocalDate.now()
+    var christmas = java.time.LocalDate.of(today.year, 12, 25)
+    if (today.isAfter(christmas)) {
+        return if (today.monthValue == 12) {
+            context.getString(R.string.christmas_countdown_holidays)
+        } else {
+            christmas = christmas.plusYears(1)
+            countdownDays(context, christmas, today)
+        }
+    }
+    return when (val days = java.time.temporal.ChronoUnit.DAYS.between(today, christmas).toInt()) {
+        0 -> context.getString(R.string.christmas_countdown_today)
+        1 -> context.getString(R.string.christmas_countdown_tomorrow)
+        else -> context.resources.getQuantityString(R.plurals.christmas_countdown_days, days, days)
+    }
+}
+
+private fun countdownDays(
+    context: android.content.Context,
+    christmas: java.time.LocalDate,
+    today: java.time.LocalDate,
+): String {
+    val days = java.time.temporal.ChronoUnit.DAYS.between(today, christmas).toInt()
+    return context.resources.getQuantityString(R.plurals.christmas_countdown_days, days, days)
+}
+
+private fun dashboardGreeting(
+    context: android.content.Context,
+    firstName: String,
+    festive: Boolean = false,
+): String {
+    val now = java.util.Calendar.getInstance()
+    val hour = now.get(java.util.Calendar.HOUR_OF_DAY)
+    val period = when {
+        festive && now.get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER ->
+            context.getString(R.string.main_merry_christmas)
+        festive -> context.getString(R.string.main_happy_holidays)
+        hour in 5..11 -> context.getString(R.string.main_good_morning)
+        hour in 12..16 -> context.getString(R.string.main_good_afternoon)
+        hour in 17..20 -> context.getString(R.string.main_good_evening)
         else -> context.getString(R.string.main_good_night)
     }
     val name = firstName.trim()

@@ -123,6 +123,23 @@ class BackupSettingsTest {
     }
 
     @Test
+    fun roundTrip_preservesChristmasTheme() {
+        val original = AppSettings(
+            dynamicColor = false,
+            colorTheme = AppColorTheme.CHRISTMAS,
+            componentStyle = AppComponentStyle.CHRISTMAS,
+            fontOption = AppFontOption.JERSEY_25,
+            christmasSnowfall = false,
+            reduceAnimations = true,
+        )
+        val restored = BackupSettings.from(original).toAppSettings()
+        assertEquals(AppColorTheme.CHRISTMAS, restored.colorTheme)
+        assertEquals(AppComponentStyle.CHRISTMAS, restored.componentStyle)
+        assertFalse(restored.christmasSnowfall)
+        assertTrue(restored.reduceAnimations)
+    }
+
+    @Test
     fun from_doesNotExportMongoUri() {
         val backup = BackupSettings.from(
             AppSettings(cloudBackupEnabled = true, supportId = "abc")

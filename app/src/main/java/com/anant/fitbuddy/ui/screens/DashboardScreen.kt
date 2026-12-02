@@ -8,6 +8,7 @@ import com.anant.fitbuddy.util.formatMacro
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +51,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import com.anant.fitbuddy.ui.components.FestiveMacroMeter
+import com.anant.fitbuddy.ui.components.festiveSnowCap
 import com.anant.fitbuddy.ui.theme.appShape
+import com.anant.fitbuddy.ui.theme.isChristmasStyle
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -498,17 +502,24 @@ private fun InlineMacroBar(
 ) {
     val progress = if (target <= 0) 0f else (consumed.toFloat() / target).coerceIn(0f, 1f)
     val barCap = if (isMakoStyle()) StrokeCap.Butt else StrokeCap.Round
+    val festive = isChristmasStyle()
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (festive) MacroOrnament(color)
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Text(
                 text = "${consumed.formatMacro()}/${target}g",
                 style = MaterialTheme.typography.labelMedium,
@@ -517,16 +528,20 @@ private fun InlineMacroBar(
             )
         }
         Spacer(Modifier.height(4.dp))
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(appShape(3.dp)),
-            color = color,
-            trackColor = color.copy(alpha = 0.2f),
-            strokeCap = barCap,
-        )
+        if (festive) {
+            FestiveMacroMeter(progress = progress, color = color)
+        } else {
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(appShape(3.dp)),
+                color = color,
+                trackColor = color.copy(alpha = 0.2f),
+                strokeCap = barCap,
+            )
+        }
     }
 }
 
@@ -543,6 +558,7 @@ private fun MacroRow(state: DashboardUiState) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        val festive = isChristmasStyle()
         MacroCard(
             label = proteinLabel,
             remaining = state.remainingProtein,
@@ -587,6 +603,7 @@ private fun MacroCard(
     onTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val festive = isChristmasStyle()
     val progress = if (target <= 0) 0f else (consumed.toFloat() / target).coerceIn(0f, 1f)
     val barCap = if (isMakoStyle()) StrokeCap.Butt else StrokeCap.Round
 
@@ -602,15 +619,17 @@ private fun MacroCard(
 
     Card(
         modifier = modifier
+            .festiveSnowCap(enabled = festive, depth = 7.dp, taper = 10.dp, shape = MaterialTheme.shapes.medium)
             .graphicsLayer {
                 rotationY = rotation
                 cameraDistance = 12f * density   // perspective depth
             },
         colors = CardDefaults.cardColors(
-            containerColor = if (showBack)
-                color.copy(alpha = 0.15f)
-            else
-                MaterialTheme.colorScheme.surfaceContainer
+            containerColor = when {
+                showBack -> color.copy(alpha = 0.15f)
+                festive -> color.copy(alpha = 0.12f)
+                else -> MaterialTheme.colorScheme.surfaceContainer
+            }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         onClick = onTap
@@ -640,16 +659,7 @@ private fun MacroCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(appShape(3.dp)),
-                    color = color,
-                    trackColor = color.copy(alpha = 0.2f),
-                    strokeCap = barCap,
-                )
+                MacroMeter(festive = festive, progress = progress, color = color, barCap = barCap)
             }
         } else {
             // ── BACK: consumed amount (mirror the X axis so text reads correctly) ──
@@ -678,17 +688,7 @@ private fun MacroCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
-                // Filled progress arc showing how much of target is consumed
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(appShape(3.dp)),
-                    color = color,
-                    trackColor = color.copy(alpha = 0.2f),
-                    strokeCap = barCap,
-                )
+                MacroMeter(festive = festive, progress = progress, color = color, barCap = barCap)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.dashboard_g, target.toString()),
@@ -697,6 +697,38 @@ private fun MacroCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MacroMeter(festive: Boolean, progress: Float, color: Color, barCap: StrokeCap) {
+    if (festive) {
+        FestiveMacroMeter(progress = progress, color = color, modifier = Modifier.fillMaxWidth())
+    } else {
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(appShape(3.dp)),
+            color = color,
+            trackColor = color.copy(alpha = 0.2f),
+            strokeCap = barCap,
+        )
+    }
+}
+
+/** A hanging bauble in the macro colour. */
+@Composable
+private fun MacroOrnament(color: Color) {
+    Canvas(Modifier.size(12.dp)) {
+        drawCircle(color.copy(alpha = 0.22f), size.minDimension * 0.46f, center)
+        drawCircle(color, size.minDimension * 0.34f, center)
+        drawCircle(
+            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
+            size.minDimension * 0.1f,
+            center + androidx.compose.ui.geometry.Offset(-size.minDimension * 0.1f, -size.minDimension * 0.1f),
+        )
     }
 }
 
@@ -907,11 +939,15 @@ private fun LegendDot(label: String, color: Color) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Surface(
-            modifier = Modifier.size(10.dp),
-            shape = appShape(5.dp),
-            color = color
-        ) {}
+        if (isChristmasStyle()) {
+            MacroOrnament(color)
+        } else {
+            Surface(
+                modifier = Modifier.size(10.dp),
+                shape = appShape(5.dp),
+                color = color
+            ) {}
+        }
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,

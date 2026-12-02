@@ -175,6 +175,8 @@ class FitBuddyApp : Application(), ImageLoaderFactory {
         super.onCreate()
         // Before any activity: a widget tap can be the thing that starts this process.
         GlanceTrampolineGuard.install(this)
+        // Start loading the first-frame theme cache off the main thread.
+        getSharedPreferences(com.anant.fitbuddy.data.settings.ThemeCache.NAME, MODE_PRIVATE)
         CloudProxyAuth.install(this)
         FitBuddyWidgetUpdater.requestUpdate(this)
         val settings = runBlocking {

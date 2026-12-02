@@ -83,6 +83,14 @@ progress charts, editable meal review, and reusable food presets.
     mirrors meal save/delete to Health Connect when enabled.
   - `AnalysisOutcome.kt` — sealed: `FoodReady(draft)`, `ExerciseSaved`, `NeedsClarification`, `Error`.
 - `data/settings/`
+  - `SeasonalThemes.kt` — one-off time-window mandatory themes. Add a dated `ThemeWindow` to
+    `SeasonalThemeWindows.all`; `SeasonalThemeEngine` switches every install once when the window
+    opens and moves everyone to the window's `after` look (default theme) at the next app run after
+    it closes, even over manual changes. Each window is single-use (next year needs a new entry).
+    Driven by `SettingsRepository.reconcileSeasonalTheme` from `MainActivity`.
+  - `ThemeCache.kt` — SharedPreferences mirror (`ThemeSnapshot`) of the theme keys so the first
+    frame is themed synchronously (no default-theme flash, no main-thread DataStore read);
+    `MainActivity` applies the seasonal engine to the snapshot, then DataStore takes over.
   - `AppSettings.kt` — `AiProvider { OPENROUTER, GEMINI, OLLAMA }`; Ollama Local/Cloud
     (`ollamaUseCloud` + `ollamaApiKey`); derives `model`/`chatUrl`/`authHeader`/`isConfigured`;
     `healthConnectEnabled` (default false).
@@ -159,6 +167,7 @@ progress charts, editable meal review, and reusable food presets.
 - For accurate perf testing, run the **release** build (debug Compose is inherently slow).
 
 ## Conventions / gotchas
+- Supporters live in `config/donors.json` (hash with `config/hash_support_id.sh`; never commit a raw Support ID) plus a portrait in `config/donors/`. Prabhu (No. 1005) is the last OG supporter — do not add the `"og"` tag unless the maintainer explicitly asks for it.
 - Keep comments minimal and intent-focused; no narration comments.
 - All serialized DTOs use Moshi codegen (`@JsonClass(generateAdapter = true)`); if adding
   reflective classes, add proguard keeps.

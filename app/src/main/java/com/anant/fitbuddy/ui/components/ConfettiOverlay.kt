@@ -13,11 +13,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
+import com.anant.fitbuddy.ui.theme.ChristmasColors
+import com.anant.fitbuddy.ui.theme.isChristmasStyle
 import kotlin.math.cos
+import com.anant.fitbuddy.ui.theme.LocalReduceMotion
 import kotlin.math.sin
 import kotlin.random.Random
 
-private enum class ConfettiShape { RECT, CIRCLE, RIBBON }
+private enum class ConfettiShape { RECT, CIRCLE, RIBBON, STAR }
 
 /** Origin corner for a blast piece (normalized screen coords). */
 private enum class BlastCorner(
@@ -61,6 +65,15 @@ private val ConfettiPalette = listOf(
     Color(0xFFFFFFFF)
 )
 
+private val FestiveConfettiPalette = listOf(
+    ChristmasColors.Cranberry,
+    ChristmasColors.Gold,
+    ChristmasColors.Evergreen,
+    ChristmasColors.Snow,
+    ChristmasColors.IceBlue,
+    Color(0xFFFF8A80),
+)
+
 /** Explosive ease-out: most travel in the first ~20%, then soft coast. */
 private fun easeOutQuint(t: Float): Float {
     val u = 1f - t.coerceIn(0f, 1f)
@@ -80,10 +93,14 @@ fun ConfettiOverlay(
     /** Bigger burst: corner cannons, more pieces, mixed shapes. */
     grand: Boolean = false
 ) {
-    val particleCount = if (grand) 360 else 120
-    val pieces = remember(grand) {
-        if (grand) createCornerBlast(particleCount) else createTopRain(particleCount)
+    val reduce = LocalReduceMotion.current
+    val particleCount = (if (grand) 360 else 120) / (if (reduce) 3 else 1)
+    val festive = isChristmasStyle()
+    val pieces = remember(grand, festive, reduce) {
+        val raw = if (grand) createCornerBlast(particleCount) else createTopRain(particleCount)
+        if (festive) raw.map { it.festive() } else raw
     }
+    val starPath = remember { FestivePolygons.Star.unitPath() }
     val progress = remember(grand, durationMillis) { Animatable(0f) }
 
     LaunchedEffect(grand, durationMillis) {
@@ -143,10 +160,29 @@ fun ConfettiOverlay(
                             size = Size(piece.width, piece.height)
                         )
                     }
+                    ConfettiShape.STAR -> {
+                        val d = piece.width
+                        withTransform({
+                            translate(x - d / 2f, y - d / 2f)
+                            scale(d, d, pivot = Offset.Zero)
+                        }) {
+                            drawPath(starPath, color)
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+/** Christmas recolor; circles and every fourth rect become stars sized to read as stars. */
+private fun ConfettiPiece.festive(): ConfettiPiece {
+    val star = shape == ConfettiShape.CIRCLE || (shape == ConfettiShape.RECT && Random.nextInt(4) == 0)
+    return copy(
+        color = FestiveConfettiPalette.random(),
+        shape = if (star) ConfettiShape.STAR else shape,
+        width = if (star) maxOf(width, height) * 1.5f else width,
+    )
 }
 
 /** Pieces start just off each corner and fire into / across the screen. */
@@ -164,7 +200,7 @@ private fun createCornerBlast(count: Int): List<ConfettiPiece> {
             else -> ConfettiShape.RECT
         }
         val (w, h) = when (shape) {
-            ConfettiShape.CIRCLE -> {
+            ConfettiShape.CIRCLE, ConfettiShape.STAR -> {
                 val d = Random.nextFloat() * 14f + 8f
                 d to d
             }

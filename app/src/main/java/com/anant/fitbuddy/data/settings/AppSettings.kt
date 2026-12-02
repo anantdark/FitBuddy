@@ -15,7 +15,9 @@ enum class AppColorTheme {
     CATPPUCCIN_LATTE,
     CATPPUCCIN_FRAPPE,
     CATPPUCCIN_MACCHIATO,
-    CATPPUCCIN_MOCHA;
+    CATPPUCCIN_MOCHA,
+    /** Cranberry, evergreen and gold; snowy-morning light or silent-night dark. */
+    CHRISTMAS;
 
     @StringRes
     fun displayNameRes(): Int = when (this) {
@@ -24,11 +26,12 @@ enum class AppColorTheme {
         CATPPUCCIN_FRAPPE -> R.string.settings_catppuccin_frapp
         CATPPUCCIN_MACCHIATO -> R.string.settings_catppuccin_macchiato
         CATPPUCCIN_MOCHA -> R.string.settings_catppuccin_mocha
+        CHRISTMAS -> R.string.settings_christmas
     }
 
-    /** Latte is light; other Catppuccin flavors are dark. Brand follows the system. */
+    /** Latte is light; other Catppuccin flavors are dark. Brand and Christmas follow the system. */
     fun forcesDark(): Boolean? = when (this) {
-        BRAND -> null
+        BRAND, CHRISTMAS -> null
         CATPPUCCIN_LATTE -> false
         CATPPUCCIN_FRAPPE,
         CATPPUCCIN_MACCHIATO,
@@ -39,28 +42,34 @@ enum class AppColorTheme {
 /** App-wide typeface preference. */
 enum class AppFontOption {
     DEFAULT,
-    JERSEY_25;
+    JERSEY_25,
+    /** Rounded, friendly Fredoka — the Christmas theme's typeface. */
+    FREDOKA;
 
     @StringRes
     fun displayNameRes(): Int = when (this) {
         DEFAULT -> R.string.settings_system_default
         JERSEY_25 -> R.string.settings_mako
+        FREDOKA -> R.string.settings_christmas
     }
 }
 
 /**
- * Component chrome (corners / silhouette). Independent of color theme and font —
- * e.g. Catppuccin + Mako font + Mako components, or Material You + system font + Material.
- * Mako is sharp, flat panels and controls.
+ * Component chrome (corners / silhouette). Independent of color theme and font when mixed by
+ * hand in Advanced; the theme presets ([AppThemePreset]) set all three together.
+ * Mako is sharp, flat panels and controls. Christmas has its own holly-leaf corners, bauble
+ * controls, spring motion and festive decorations.
  */
 enum class AppComponentStyle {
     MATERIAL,
-    MAKO;
+    MAKO,
+    CHRISTMAS;
 
     @StringRes
     fun displayNameRes(): Int = when (this) {
         MATERIAL -> R.string.settings_material
         MAKO -> R.string.settings_mako
+        CHRISTMAS -> R.string.settings_christmas
     }
 }
 
@@ -184,6 +193,15 @@ data class AppSettings(
      * Mixable with [dynamicColor] / [colorTheme] / [fontOption].
      */
     val componentStyle: AppComponentStyle = AppComponentStyle.MATERIAL,
+    /** Snowfall over the app while [componentStyle] is [AppComponentStyle.CHRISTMAS]. */
+    val christmasSnowfall: Boolean = true,
+    /** Tones down decorative motion (twinkles, sleigh, snow shake, bounces). Off by default. */
+    val reduceAnimations: Boolean = false,
+    /**
+     * Bumped whenever the app changes the theme itself (seasonal windows). A save carrying an older
+     * epoch is a stale snapshot and must not overwrite the theme.
+     */
+    val themeEpoch: Int = 0,
     /** Home dashboard density; defaults to the classic extended layout. */
     val dashboardLayout: AppDashboardLayout = AppDashboardLayout.EXTENDED,
     /**

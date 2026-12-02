@@ -14,7 +14,9 @@ import com.anant.fitbuddy.data.database.WaterDrinkKind
 import com.anant.fitbuddy.data.healthconnect.HealthConnectMetricPrefs
 import com.anant.fitbuddy.data.healthconnect.sanitized
 import com.anant.fitbuddy.data.model.WorkoutFilterOrdering
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -159,6 +161,9 @@ class SettingsRepository(context: Context) {
                     else -> runCatching { AppComponentStyle.valueOf(raw) }.getOrNull()
                 }
             } ?: AppComponentStyle.MATERIAL,
+            christmasSnowfall = prefs[KEY_CHRISTMAS_SNOWFALL] ?: true,
+            reduceAnimations = prefs[KEY_REDUCE_ANIMATIONS] ?: false,
+            themeEpoch = prefs[KEY_THEME_EPOCH] ?: 0,
             dashboardLayout = prefs[KEY_DASHBOARD_LAYOUT]?.let {
                 runCatching { AppDashboardLayout.valueOf(it) }.getOrNull()
             } ?: AppDashboardLayout.EXTENDED,
@@ -387,6 +392,77 @@ class SettingsRepository(context: Context) {
     }
 
     /** Patch-only — never rewrite the full settings blob (avoids wiping AI keys). */
+    /**
+     * Applies or undoes any [ThemeWindow] for [today] in one atomic edit. Safe to call whenever the
+     * app starts or resumes; it only writes when something changes.
+     */
+    suspend fun reconcileSeasonalTheme(today: LocalDate, windows: List<ThemeWindow> = SeasonalThemeWindows.all) {
+        dataStore.edit { prefs ->
+            val look = prefs.toThemeLook()
+            val before = prefs[KEY_SEASONAL_THEME_STATE]
+            val usedBefore = prefs[KEY_SEASONAL_THEME_USED].orEmpty().split(',').filter { it.isNotBlank() }.toSet()
+            val result = SeasonalThemeEngine.reconcile(
+                look = look,
+                state = SeasonalThemeState.decode(before),
+                used = usedBefore,
+                date = today,
+                windows = windows,
+            )
+            if (result.used != usedBefore) prefs[KEY_SEASONAL_THEME_USED] = result.used.sorted().joinToString(",")
+            if (result.look != look) {
+                prefs[KEY_DYNAMIC_COLOR] = result.look.dynamicColor
+                prefs[KEY_COLOR_THEME] = result.look.colorTheme.name
+                prefs[KEY_COMPONENT_STYLE] = result.look.componentStyle.name
+                prefs[KEY_FONT_OPTION] = result.look.fontOption.name
+                prefs[KEY_THEME_EPOCH] = (prefs[KEY_THEME_EPOCH] ?: 0) + 1
+            }
+            val after = result.state?.encode()
+            if (after != before) {
+                if (after == null) prefs.remove(KEY_SEASONAL_THEME_STATE) else prefs[KEY_SEASONAL_THEME_STATE] = after
+            }
+        }
+    }
+
+    private fun Preferences.toThemeLook() = ThemeLook(
+        dynamicColor = this[KEY_DYNAMIC_COLOR] ?: true,
+        colorTheme = this[KEY_COLOR_THEME]?.let { runCatching { AppColorTheme.valueOf(it) }.getOrNull() }
+            ?: AppColorTheme.BRAND,
+        componentStyle = this[KEY_COMPONENT_STYLE]?.let { raw ->
+            if (raw == "BLOCK") AppComponentStyle.MAKO
+            else runCatching { AppComponentStyle.valueOf(raw) }.getOrNull()
+        } ?: AppComponentStyle.MATERIAL,
+        fontOption = this[KEY_FONT_OPTION]?.let { runCatching { AppFontOption.valueOf(it) }.getOrNull() }
+            ?: AppFontOption.DEFAULT,
+    )
+
+    /** Just what the first frame needs; also feeds [ThemeCache]. */
+    val themeSnapshot: Flow<ThemeSnapshot> = dataStore.data.map { prefs ->
+        ThemeSnapshot(
+            look = prefs.toThemeLook(),
+            state = SeasonalThemeState.decode(prefs[KEY_SEASONAL_THEME_STATE]),
+            used = prefs[KEY_SEASONAL_THEME_USED].orEmpty().split(',').filter { it.isNotBlank() }.toSet(),
+            christmasSnowfall = prefs[KEY_CHRISTMAS_SNOWFALL] ?: true,
+            reduceAnimations = prefs[KEY_REDUCE_ANIMATIONS] ?: false,
+        )
+    }.distinctUntilChanged()
+
+    /** The window whose look is currently imposed and not yet reverted, if any. */
+    suspend fun seasonalPendingWindowId(): String? =
+        SeasonalThemeState.decode(dataStore.data.first()[KEY_SEASONAL_THEME_STATE])?.windowId
+
+    /**
+     * A backup taken while a window's look was imposed carries that look; restoring it must not
+     * leave the look behind for good, so mark the window pending again and let it revert on time.
+     */
+    suspend fun restoreSeasonalPending(windowId: String) {
+        if (windowId.isBlank()) return
+        dataStore.edit { prefs ->
+            prefs[KEY_SEASONAL_THEME_STATE] = SeasonalThemeState(windowId).encode()
+            val used = prefs[KEY_SEASONAL_THEME_USED].orEmpty().split(',').filter { it.isNotBlank() }.toSet()
+            prefs[KEY_SEASONAL_THEME_USED] = (used + windowId).sorted().joinToString(",")
+        }
+    }
+
     suspend fun setDonationReminderEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[KEY_DONATION_REMINDER] = enabled }
     }
@@ -485,12 +561,17 @@ class SettingsRepository(context: Context) {
                 prefs[autoFailoverKey(p)] = settings.autoFailoverFor(p)
                 prefs[showPaidKey(p)] = settings.showPaidFor(p)
             }
-            prefs[KEY_DYNAMIC_COLOR] = settings.dynamicColor
+            // A snapshot read before the last seasonal switch must not undo it.
+            if (settings.themeEpoch == (prefs[KEY_THEME_EPOCH] ?: 0)) {
+                prefs[KEY_DYNAMIC_COLOR] = settings.dynamicColor
+                prefs[KEY_COLOR_THEME] = settings.colorTheme.name
+                prefs[KEY_FONT_OPTION] = settings.fontOption.name
+                prefs[KEY_COMPONENT_STYLE] = settings.componentStyle.name
+            }
             prefs[KEY_UNIT_SYSTEM] = settings.unitSystem
             prefs[KEY_APP_LANGUAGE] = AppLanguage.fromStored(settings.appLanguage).tag
-            prefs[KEY_COLOR_THEME] = settings.colorTheme.name
-            prefs[KEY_FONT_OPTION] = settings.fontOption.name
-            prefs[KEY_COMPONENT_STYLE] = settings.componentStyle.name
+            prefs[KEY_CHRISTMAS_SNOWFALL] = settings.christmasSnowfall
+            prefs[KEY_REDUCE_ANIMATIONS] = settings.reduceAnimations
             prefs[KEY_DASHBOARD_LAYOUT] = settings.dashboardLayout.name
             prefs[KEY_ANALYZING_ANIMATION_CHOICE] = settings.analyzingAnimationChoice
             prefs[KEY_INSIGHT_ANIMATION_CHOICE] = settings.insightAnimationChoice
@@ -785,6 +866,11 @@ class SettingsRepository(context: Context) {
         val KEY_COLOR_THEME = stringPreferencesKey("color_theme")
         val KEY_FONT_OPTION = stringPreferencesKey("font_option")
         val KEY_COMPONENT_STYLE = stringPreferencesKey("component_style")
+        val KEY_CHRISTMAS_SNOWFALL = booleanPreferencesKey("christmas_snowfall")
+        val KEY_REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
+        val KEY_SEASONAL_THEME_USED = stringPreferencesKey("seasonal_theme_used")
+        val KEY_SEASONAL_THEME_STATE = stringPreferencesKey("seasonal_theme_state")
+        val KEY_THEME_EPOCH = intPreferencesKey("theme_epoch")
         val KEY_DASHBOARD_LAYOUT = stringPreferencesKey("dashboard_layout")
         val KEY_ANALYZING_ANIMATION_CHOICE = stringPreferencesKey("analyzing_animation_choice")
         val KEY_INSIGHT_ANIMATION_CHOICE = stringPreferencesKey("insight_animation_choice")
