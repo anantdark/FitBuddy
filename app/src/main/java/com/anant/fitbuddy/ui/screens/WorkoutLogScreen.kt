@@ -116,7 +116,10 @@ fun WorkoutLogDialog(
     val isEditing = initialDraft != null
     Dialog(
         onDismissRequest = { if (!state.isSaving) onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = false
+        )
     ) {
         var sessionName by remember {
             mutableStateOf(initialDraft?.name ?: WorkoutDraft.DEFAULT_NAME)
@@ -510,6 +513,7 @@ private fun EditExerciseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.meal_preset_edit, exercise.name)) },
         text = {
             Column(
@@ -671,6 +675,7 @@ private fun AddExerciseDetailsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(exerciseName) },
         text = {
             Column(
