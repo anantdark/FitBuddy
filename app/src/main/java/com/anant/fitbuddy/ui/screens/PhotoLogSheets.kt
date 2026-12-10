@@ -133,10 +133,11 @@ fun PhotoLogSheet(
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth()
             )
+            val canSubmit = draft.photos.isNotEmpty() || draft.note.isNotBlank()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = onQueue,
-                    enabled = draft.photos.isNotEmpty(),
+                    enabled = canSubmit,
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Filled.Queue, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -149,7 +150,7 @@ fun PhotoLogSheet(
                 }
                 Button(
                     onClick = onSend,
-                    enabled = draft.photos.isNotEmpty(),
+                    enabled = canSubmit,
                     modifier = Modifier.weight(1f)
                 ) { Text(stringResource(R.string.photo_log_send)) }
             }
@@ -220,7 +221,19 @@ private fun QueuedRow(
             if (bytes != null) {
                 PhotoThumb(bytes, Modifier.size(56.dp))
             } else {
-                Box(Modifier.size(56.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.size(56.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.Queue,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
             }
             Column(Modifier.weight(1f)) {
                 Text(
@@ -228,10 +241,16 @@ private fun QueuedRow(
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 2
                 )
-                Text(
+                val dateLabel = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                    .format(Date(item.createdAtEpochMs))
+                val subtitle = if (item.photoFiles.isNotEmpty()) {
                     pluralStringResource(R.plurals.photo_queue_photos, item.photoFiles.size, item.photoFiles.size) +
-                        " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                            .format(Date(item.createdAtEpochMs)),
+                        " · " + dateLabel
+                } else {
+                    stringResource(R.string.photo_queue_text_log) + " · " + dateLabel
+                }
+                Text(
+                    subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

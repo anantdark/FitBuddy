@@ -3696,7 +3696,7 @@ class MainViewModel(
 
     fun sendPhotoDraft() {
         val draft = _photoDraft.value
-        if (draft.photos.isEmpty()) return
+        if (draft.photos.isEmpty() && draft.note.isBlank()) return
         dismissPhotoDraft()
         runningQueueId = draft.editingQueueId
         submit(draft.note.trim(), draft.photos)
@@ -3704,7 +3704,7 @@ class MainViewModel(
 
     fun queuePhotoDraft() {
         val draft = _photoDraft.value
-        if (draft.photos.isEmpty()) return
+        if (draft.photos.isEmpty() && draft.note.isBlank()) return
         dismissPhotoDraft()
         viewModelScope.launch {
             val editId = draft.editingQueueId
@@ -3727,7 +3727,7 @@ class MainViewModel(
         val item = photoQueue.value.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val photos = photoQueueStore.photos(id)
-            if (photos.isEmpty()) {
+            if (item.photoFiles.isNotEmpty() && photos.isEmpty()) {
                 photoQueueStore.remove(id)
                 _analysisState.update { it.copy(userMessage = str(R.string.photo_queue_missing)) }
                 return@launch
@@ -3745,7 +3745,7 @@ class MainViewModel(
         val item = photoQueue.value.firstOrNull { it.id == id } ?: return
         viewModelScope.launch {
             val photos = photoQueueStore.photos(id)
-            if (photos.isEmpty()) {
+            if (item.photoFiles.isNotEmpty() && photos.isEmpty()) {
                 photoQueueStore.remove(id)
                 _analysisState.update { it.copy(userMessage = str(R.string.photo_queue_missing)) }
                 return@launch
@@ -3775,8 +3775,8 @@ class MainViewModel(
     }
 
     private fun submit(text: String, images: List<ByteArray>, resetPending: Boolean = true) {
+        pendingText = text
         if (resetPending) {
-            pendingText = text
             pendingImages = images
         }
         CrashReporter.breadcrumb(
@@ -3871,6 +3871,7 @@ class MainViewModel(
             }
 
             is AnalysisOutcome.NotIdentified -> {
+                runningQueueId = null
                 clearPending()
                 _analysisState.update {
                     it.copy(
@@ -3885,13 +3886,32 @@ class MainViewModel(
             }
 
             is AnalysisOutcome.Error -> {
+                val failedText = pendingText
+                val failedImages = pendingImages
+                val existingQueueId = runningQueueId
+                runningQueueId = null
                 clearPending()
+                val canQueue = failedImages.isNotEmpty() || failedText.isNotBlank()
+                if (canQueue) {
+                    viewModelScope.launch {
+                        if (existingQueueId != null) {
+                            photoQueueStore.update(existingQueueId, failedImages, failedText)
+                        } else {
+                            photoQueueStore.add(failedImages, failedText)
+                        }
+                    }
+                }
+                val queuedSuffix = if (canQueue) {
+                    "\n\n" + str(R.string.photo_queue_saved_on_error)
+                } else {
+                    ""
+                }
                 _analysisState.update {
                     it.copy(
                         isLoading = false,
                         analyzingModel = null,
                         errorDialogTitle = str(R.string.vm_couldn_t_reach_ai),
-                        errorDialogMessage = outcome.message,
+                        errorDialogMessage = outcome.message + queuedSuffix,
                         rawAiJson = rawJson
                     )
                 }

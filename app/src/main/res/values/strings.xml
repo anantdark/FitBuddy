@@ -1300,12 +1300,14 @@
     <string name="photo_queue_updated">Queue item updated.</string>
     <string name="photo_log_queue">Queue</string>
     <string name="photo_log_send">Analyze</string>
-    <string name="photo_queue_title">Queued photos</string>
+    <string name="photo_queue_title">Queued logs</string>
     <string name="photo_queue_empty">Nothing queued.</string>
     <string name="photo_queue_no_note">No notes</string>
+    <string name="photo_queue_text_log">Text log</string>
     <string name="photo_queue_run">Run</string>
     <string name="photo_queue_delete">Delete from queue</string>
     <string name="photo_queue_saved">Queued. Run it later from the queue button.</string>
+    <string name="photo_queue_saved_on_error">Saved to queue so you can retry later.</string>
     <string name="photo_queue_missing">Queued photos were missing and were removed.</string>
     <plurals name="photo_queue_photos">
         <item quantity="one">%d photo</item>
