@@ -48,6 +48,7 @@ sentryAndroid = "8.65.0"
 browser = "1.10.0"
 healthConnect = "1.1.0"
 glance = "1.2.0"
+graphicsShapes = "1.0.1"
 robolectric = "4.18.1"
 orgJson = "20260719"
 
@@ -107,6 +108,7 @@ mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning"
 sentry-android = { group = "io.sentry", name = "sentry-android", version.ref = "sentryAndroid" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
+androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shapes", version.ref = "graphicsShapes" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 

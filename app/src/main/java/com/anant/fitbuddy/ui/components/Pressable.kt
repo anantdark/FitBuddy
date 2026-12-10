@@ -1,6 +1,8 @@
 package com.anant.fitbuddy.ui.components
 
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
+import com.anant.fitbuddy.ui.theme.LocalReduceMotion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
@@ -25,6 +27,15 @@ import com.anant.fitbuddy.ui.haptics.rememberAppHaptics
 import com.anant.fitbuddy.ui.util.rememberDismissKeyboard
 import androidx.compose.runtime.getValue
 
+/** Settles without wobble: quick and critically damped going down, a soft ease back up. */
+@Composable
+private fun pressSpring(pressed: Boolean): FiniteAnimationSpec<Float> =
+    if (pressed) {
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1100f)
+    } else {
+        spring(dampingRatio = 0.9f, stiffness = 520f)
+    }
+
 /**
  * Material You sparkle ripple (primary-tinted) + light press scale.
  *
@@ -48,12 +59,10 @@ fun Modifier.pressable(
     val haptics = rememberAppHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val calm = LocalReduceMotion.current
     val scale by animateFloatAsState(
-        targetValue = if (pressed) scaleDown else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        targetValue = if (pressed && !calm) scaleDown else 1f,
+        animationSpec = pressSpring(pressed),
         label = "pressScale"
     )
     val primary = MaterialTheme.colorScheme.primary
@@ -91,12 +100,10 @@ fun PressableCard(
     val haptics = rememberAppHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val calm = LocalReduceMotion.current
     val scale by animateFloatAsState(
-        targetValue = if (pressed) scaleDown else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        targetValue = if (pressed && !calm) scaleDown else 1f,
+        animationSpec = pressSpring(pressed),
         label = "cardPressScale"
     )
     Card(

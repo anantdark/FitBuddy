@@ -18,7 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.LocalDate
+import kotlinx.coroutines.delay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.anant.fitbuddy.crash.CrashReporter
 import com.anant.fitbuddy.data.backup.mongo.MongoUriVault
@@ -27,6 +31,12 @@ import com.anant.fitbuddy.data.database.DatabaseDowngradeInfo
 import com.anant.fitbuddy.data.region.RegionDetector
 import com.anant.fitbuddy.data.remote.oauth.OpenRouterOAuth
 import com.anant.fitbuddy.data.settings.AppSettings
+import com.anant.fitbuddy.data.settings.ThemeCache
+import com.anant.fitbuddy.data.settings.ThemeSnapshot
+import com.anant.fitbuddy.ui.components.LocalSnowfallEnabled
+import com.anant.fitbuddy.ui.theme.LocalReduceMotion
+import com.anant.fitbuddy.ui.components.SnowfallOverlay
+import com.anant.fitbuddy.ui.components.snowTapSource
 import com.anant.fitbuddy.ui.RequestStartupPermissions
 import com.anant.fitbuddy.ui.haptics.LocalHapticsEnabled
 import com.anant.fitbuddy.util.LocalUnitSystem
@@ -65,9 +75,32 @@ class MainActivity : AppCompatActivity() {
             // The app is still usable without edge-to-edge styling.
         }
         val app = application as FitBuddyApp
+        val themeCache = ThemeCache(this)
+        val cachedTheme = themeCache.read()
         setContent {
             // Read dynamic-color preference before theming so Material You toggles live.
-            val settings by app.settingsRepository.settings.collectAsStateWithLifecycle(AppSettings())
+            val storedSettings by app.settingsRepository.settings.collectAsStateWithLifecycle(AppSettings())
+            // The first frame comes from the synchronous cache, and the seasonal switch/revert is
+            // applied to it directly, so the theme neither flashes defaults nor jumps when
+            // storage catches up.
+            val themeSnapshot by app.settingsRepository.themeSnapshot
+                .collectAsStateWithLifecycle(cachedTheme ?: ThemeSnapshot.DEFAULT)
+            var today by remember { mutableStateOf(LocalDate.now()) }
+            val settings = remember(storedSettings, themeSnapshot, today) {
+                themeSnapshot.applyTo(storedSettings, today)
+            }
+            LaunchedEffect(Unit) {
+                app.settingsRepository.themeSnapshot.collect { themeCache.write(it) }
+            }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { today = LocalDate.now() }
+            LaunchedEffect(today) {
+                app.settingsRepository.reconcileSeasonalTheme(today)
+                // Also catch a window closing (or opening) while the app stays open past midnight.
+                val now = java.time.LocalDateTime.now()
+                val untilMidnight = java.time.Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay())
+                delay(untilMidnight.toMillis() + 1_000L)
+                today = LocalDate.now()
+            }
             // Gate before ViewModel/repository: opening Room would crash on a newer schema.
             var pendingDowngrade by remember {
                 mutableStateOf<DatabaseDowngradeInfo?>(AppDatabase.downgradeInfoOrNull(app))
@@ -81,8 +114,10 @@ class MainActivity : AppCompatActivity() {
                 CompositionLocalProvider(
                     LocalHapticsEnabled provides settings.hapticsEnabled,
                     LocalUnitSystem provides UnitSystem.resolve(settings.unitSystem, settings.region),
+                    LocalSnowfallEnabled provides settings.christmasSnowfall,
+                    LocalReduceMotion provides settings.reduceAnimations,
                 ) {
-                Box(modifier = Modifier.fillMaxSize().dismissKeyboardOnTap()) {
+                Box(modifier = Modifier.fillMaxSize().dismissKeyboardOnTap().snowTapSource()) {
                     val downgrade = pendingDowngrade
                     if (downgrade != null) {
                         DatabaseDowngradeScreen(
@@ -292,6 +327,9 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                     }
+                    }
+                    if (settings.isFestive && settings.christmasSnowfall) {
+                        SnowfallOverlay(sleigh = true)
                     }
                 }
                 }

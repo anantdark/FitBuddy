@@ -2,8 +2,10 @@ package com.anant.fitbuddy.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.anant.fitbuddy.R
@@ -13,9 +15,27 @@ val Jersey25FontFamily = FontFamily(
     Font(R.font.jersey25_regular, FontWeight.Normal)
 )
 
+/** Variable Fredoka; each weight pins the `wght` axis. */
+@OptIn(ExperimentalTextApi::class)
+val FredokaFontFamily = FontFamily(
+    listOf(
+        FontWeight.Normal to 400,
+        FontWeight.Medium to 500,
+        FontWeight.SemiBold to 600,
+        FontWeight.Bold to 700,
+    ).map { (weight, axis) ->
+        Font(
+            R.font.fredoka_variable,
+            weight,
+            variationSettings = FontVariation.Settings(FontVariation.weight(axis)),
+        )
+    }
+)
+
 fun appFontFamily(option: AppFontOption): FontFamily = when (option) {
     AppFontOption.DEFAULT -> FontFamily.Default
     AppFontOption.JERSEY_25 -> Jersey25FontFamily
+    AppFontOption.FREDOKA -> FredokaFontFamily
 }
 
 fun appTypography(fontFamily: FontFamily): Typography {

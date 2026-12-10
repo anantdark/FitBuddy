@@ -20,6 +20,7 @@ import com.anant.fitbuddy.crash.CrashReporter
 import com.anant.fitbuddy.data.settings.AppColorTheme
 import com.anant.fitbuddy.data.settings.AppComponentStyle
 import com.anant.fitbuddy.data.settings.AppFontOption
+import com.anant.fitbuddy.data.settings.festiveThemeActive
 
 private val DarkColorScheme = darkColorScheme(
     primary = GreenPrimaryDark,
@@ -53,7 +54,7 @@ private val PrimarySparkleRippleAlpha = RippleAlpha(
 fun FitBuddyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Material You on by default: pull wallpaper-based dynamic color on Android 12+.
-    // Falls back to [colorTheme] (brand or Catppuccin) when off / unavailable.
+    // Falls back to [colorTheme] (brand, Catppuccin or Christmas) when off / unavailable.
     dynamicColor: Boolean = true,
     colorTheme: AppColorTheme = AppColorTheme.BRAND,
     fontOption: AppFontOption = AppFontOption.DEFAULT,
@@ -84,7 +85,11 @@ fun FitBuddyTheme(
                 brandScheme
             }
         } else {
-            Catppuccin.colorScheme(colorTheme) ?: brandScheme
+            when (colorTheme) {
+                AppColorTheme.CHRISTMAS ->
+                    if (useDark) ChristmasDarkColorScheme else ChristmasLightColorScheme
+                else -> Catppuccin.colorScheme(colorTheme) ?: brandScheme
+            }
         }
     }
 
@@ -109,7 +114,8 @@ fun FitBuddyTheme(
     ) {
         CompositionLocalProvider(
             LocalRippleConfiguration provides primaryRipple,
-            LocalComponentStyle provides componentStyle
+            LocalComponentStyle provides componentStyle,
+            LocalFestiveTheme provides festiveThemeActive(dynamicColor, colorTheme)
         ) {
             content()
         }

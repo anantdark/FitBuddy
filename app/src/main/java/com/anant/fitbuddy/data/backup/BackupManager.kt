@@ -206,6 +206,7 @@ class BackupManager(
             workoutExercises = workoutExerciseDao.getAllOnce(),
             waterLogs = waterLogDao.getAllOnce(),
             settings = BackupSettings.from(settings)
+                .copy(seasonalWindowId = settingsRepository.seasonalPendingWindowId().orEmpty())
         )
     }
 
@@ -303,8 +304,11 @@ class BackupManager(
                         firstName = current.firstName,
                         lastName = current.lastName,
                         cloudBackupPasswordSet = current.cloudBackupPasswordSet,
+                        themeEpoch = current.themeEpoch,
                     )
             )
+            settingsRepository.restoreSeasonalPending(backupSettings.seasonalWindowId)
+            settingsRepository.reconcileSeasonalTheme(java.time.LocalDate.now())
         }
 
         return countRecords(data, legacyFoodCount = legacyFoods.size)

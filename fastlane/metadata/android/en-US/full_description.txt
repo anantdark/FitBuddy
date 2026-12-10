@@ -6,7 +6,7 @@ Features:
 • Region packs — personalise AI prompts, staples, portion language, and log examples to your region
 • Language — pick the app UI language in Preferences (English, Spanish, Japanese, or Hindi)
 • Metric or imperial system — kg/cm/ml or lb/in/fl oz, defaulting to imperial in North America
-• Smart logging — photo or text; chain up to 5 photos with notes, or queue photos to analyze later; AI parses food and exercise automatically
+• Smart logging — photo or text; chain up to 5 photos with notes, or queue photos or text to analyze later (failed or offline logs are saved to the queue automatically); AI parses food and exercise automatically
 • Meal review — edit dish name, adjust ingredient weights with live macro recalc, and pick the log date (default today)
 • Editable workouts — structured sessions with a 1,500+ exercise catalog (demo GIFs via CDN), favourites, body-part/equipment filters, recent & frequent picks, AI session names, and upgrade for simple logs
 • Presets — searchable saved foods and meals; edit or delete anytime; recently used on top; one-tap log
@@ -23,6 +23,7 @@ Features:
 • Developer support — Razorpay UPI/cards for India and GitHub Sponsors internationally; optional reminder every few days (turns off when your Support ID is on the public supporter list); thank-you cards for named supporters
 • Community — public Telegram group for announcements, questions, and chatting with the developer (t.me/fitbuddyapp)
 • Material You — dynamic color theming on Android 12+
+• Themes — pick a complete look in one tap (Material You, FitBuddy, Mako, Catppuccin or Christmas); Advanced lets you mix palette, shape and font. Christmas has its own holly-leaf shapes, a jolly rounded font, a bulb-wreath calorie ring, string lights, gentle snowfall, Santa's sleigh and animated tab icons; everyone gets the Christmas look on Dec 24-26, and a Reduce animations switch calms it all down
 • Crash reports — optional anonymous Sentry reports (off by default; opt in via Settings)
 • Health Connect — optional Integrations setting (off by default) with auto-sync (on by default) and per-metric import/export toggles: meals, weight, height, body fat, muscle mass, exercise, steps, hydration, sleep (hydration/sleep feed AI context)
 • Diagnostic log — optional AI connection log you can export from Settings for support (no meals, photos, or keys)

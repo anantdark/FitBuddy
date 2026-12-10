@@ -11,6 +11,7 @@ import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.anant.fitbuddy.ui.components.drawSantaHat
+import com.anant.fitbuddy.ui.theme.isFestiveTheme
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -142,11 +147,14 @@ internal fun MainTopBarActions(
         }
     } else {
         IconButton(onClick = onDonate) {
-            Icon(
-                imageVector = Icons.Filled.Favorite,
-                contentDescription = stringResource(R.string.donate_support_fitbuddy),
-                tint = donationColor,
-            )
+            val label = stringResource(R.string.donate_support_fitbuddy)
+            if (isFestiveTheme()) {
+                Canvas(Modifier.size(26.dp, 24.dp).semantics { contentDescription = label }) {
+                    drawSantaHat(Offset.Zero, size)
+                }
+            } else {
+                Icon(Icons.Filled.Favorite, contentDescription = label, tint = donationColor)
+            }
         }
     }
     IconButton(onClick = onSettings) {
