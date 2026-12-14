@@ -107,10 +107,9 @@ when status is not EXERCISE_LOGGED:
   }
 }
 
-Use the user's current state only to personalise exercise burn (body weight, age, sex)
-and remaining-calorie awareness. Do NOT inflate or deflate food-macro estimates to match
-daily targets — report realistic dish macros from what is seen/described. Current user
-state (JSON):
+Use the user's current state only to personalise exercise burn (body weight, age, sex).
+Do NOT use it to alter food-macro estimates — report realistic dish macros from what is
+seen/described. Current user state (JSON):
 {{USER_STATE_CONTEXT_JSON}}
 
 {{IMAGE_NOTE}}

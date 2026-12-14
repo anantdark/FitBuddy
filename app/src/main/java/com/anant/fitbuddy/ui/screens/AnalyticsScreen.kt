@@ -422,7 +422,6 @@ private fun InsightCard(
     onRequestInsight: () -> Unit,
     onContinueChat: () -> Unit
 ) {
-    var showPrivacyPreview by remember { mutableStateOf(false) }
     ChartCard(title = stringResource(R.string.analytics_ai_progress_coach)) {
         Text(
             stringResource(R.string.analytics_generate_an_insight_from_your_charts),
@@ -430,29 +429,15 @@ private fun InsightCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (aiProviderLabel.isNotBlank()) {
-            androidx.compose.material3.TextButton(
-                onClick = { showPrivacyPreview = !showPrivacyPreview },
-                contentPadding = PaddingValues(0.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.privacy_preview_toggle),
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-            if (showPrivacyPreview) {
-                Text(
-                    text = stringResource(R.string.privacy_preview_progress_body, aiProviderLabel),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.privacy_preview_free_tier_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-            }
+            Spacer(Modifier.height(6.dp))
+            com.anant.fitbuddy.ui.components.AiPrivacyPreview(
+                aiProviderLabel = aiProviderLabel,
+                includedItems = listOf(
+                    stringResource(R.string.privacy_preview_progress_item_profile),
+                    stringResource(R.string.privacy_preview_progress_item_logs)
+                ),
+                notSentText = stringResource(R.string.privacy_preview_progress_not_sent)
+            )
         }
         Spacer(Modifier.height(12.dp))
 

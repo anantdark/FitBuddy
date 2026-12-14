@@ -5000,15 +5000,11 @@ class MainViewModel(
      * Includes optional Health Connect hydration/sleep when those import toggles are on.
      */
     private suspend fun buildUserStateContext(): String {
-        val state = dashboardState.value
-        val profile = state.profile
+        val profile = dashboardState.value.profile
         return JSONObject().apply {
-            put("date", _selectedDate.value)
             put("age", profile?.age ?: JSONObject.NULL)
             put("sex", profile?.sex ?: JSONObject.NULL)
             put("weight_kg", profile?.weightKg ?: JSONObject.NULL)
-            put("daily_target_calories", state.targetCalories)
-            put("remaining_calories_today", state.remainingCalories)
         }.toString()
     }
 
