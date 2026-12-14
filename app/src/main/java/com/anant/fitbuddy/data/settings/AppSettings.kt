@@ -731,6 +731,28 @@ data class AppSettings(
         /** Default vision model id suggested when pointing Custom at official OpenAI. */
         const val DEFAULT_CUSTOM_MODEL = "gpt-4o"
 
+        /** True for `http://` URLs whose host is not on this device or a private LAN. */
+        fun isInsecureRemoteHttpUrl(url: String): Boolean {
+            val trimmed = url.trim()
+            if (!trimmed.startsWith("http://", ignoreCase = true)) return false
+            val host = runCatching { java.net.URI(trimmed).host }.getOrNull()
+                ?.lowercase()
+                ?: return true
+            return !isLocalOrPrivateHost(host)
+        }
+
+        private fun isLocalOrPrivateHost(host: String): Boolean {
+            if (host == "localhost" || host == "::1" || host.endsWith(".local")) return true
+            val octets = host.split('.').mapNotNull { it.toIntOrNull() }
+            if (octets.size != 4) return false
+            val (a, b) = octets[0] to octets[1]
+            return a == 10 ||
+                a == 127 ||
+                (a == 172 && b in 16..31) ||
+                (a == 192 && b == 168) ||
+                (a == 169 && b == 254)
+        }
+
         fun isOfficialOpenAiBaseUrl(url: String): Boolean {
             val host = url.trim().trimEnd('/').lowercase()
                 .removePrefix("https://")

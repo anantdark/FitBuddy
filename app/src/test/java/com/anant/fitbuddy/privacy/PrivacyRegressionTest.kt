@@ -92,6 +92,19 @@ class PrivacyRegressionTest {
     }
 
     @Test
+    fun insecureHttpWarning_flagsPublicHttpOnly() {
+        assertTrue(AppSettings.isInsecureRemoteHttpUrl("http://example.com:1234"))
+        assertTrue(AppSettings.isInsecureRemoteHttpUrl("http://api.example.org/v1"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl("https://api.openai.com"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl("http://192.168.1.10:11434"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl("http://10.0.0.5:1234"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl("http://172.20.1.1:8080"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl("http://localhost:11434"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl("http://ollama.local:11434"))
+        assertFalse(AppSettings.isInsecureRemoteHttpUrl(""))
+    }
+
+    @Test
     fun networkSecurityConfig_enforcesHttpsForCloudDomains() {
         val candidates = listOf(
             File("src/main/res/xml/network_security_config.xml"),

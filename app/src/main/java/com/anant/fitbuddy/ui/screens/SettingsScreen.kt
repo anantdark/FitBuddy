@@ -804,6 +804,9 @@ fun SettingsScreen(
                             trailingHint = stringResource(R.string.settings_reachable_phone_e_g_http_192_168) +
                                 stringResource(R.string.settings_use_vision_model_llava_gemma_food_photos)
                         )
+                        if (AppSettings.isInsecureRemoteHttpUrl(ollamaUrl)) {
+                            InsecureHttpWarning()
+                        }
                     }
                     val ollamaListKey = if (ollamaUseCloud) ollamaApiKey else ""
                     val ollamaListUrl = if (ollamaUseCloud) {
@@ -860,6 +863,9 @@ fun SettingsScreen(
                             stringResource(R.string.settings_openai_layer_enter_host_only_no_v1) +
                             stringResource(R.string.settings_base_v1_chat_completions_base_v1_models)
                     )
+                    if (AppSettings.isInsecureRemoteHttpUrl(customUrl)) {
+                        InsecureHttpWarning()
+                    }
                     ApiKeyChipEditor(
                         label = if (AppSettings.isOfficialOpenAiBaseUrl(customUrl)) {
                             stringResource(R.string.onboarding_api_keys)
@@ -3372,6 +3378,15 @@ private fun SettingToggleRow(
             enabled = enabled
         )
     }
+}
+
+@Composable
+private fun InsecureHttpWarning() {
+    Text(
+        text = stringResource(R.string.settings_insecure_http_warning),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error
+    )
 }
 
 @Composable

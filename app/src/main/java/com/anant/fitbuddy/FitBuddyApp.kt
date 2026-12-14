@@ -34,6 +34,7 @@ import com.anant.fitbuddy.reminders.DonationReminderReceiver
 import com.anant.fitbuddy.reminders.DonationReminderScheduler
 import com.anant.fitbuddy.reminders.ReminderReceiver
 import com.anant.fitbuddy.reminders.ReminderScheduler
+import com.anant.fitbuddy.util.BackupShare
 import com.anant.fitbuddy.util.DiagnosticLogger
 import com.anant.fitbuddy.widget.FitBuddyWidgetUpdater
 import com.anant.fitbuddy.widget.GlanceTrampolineGuard
@@ -198,6 +199,9 @@ class FitBuddyApp : Application(), ImageLoaderFactory {
                 // Existing installs: mint signup_date from earliest food/exercise log once.
                 runCatching { repository.ensureSignupDateFromLogs() }
             }
+        }
+        appScope.launch {
+            runCatching { BackupShare.clearShareCache(this@FitBuddyApp) }
         }
         ReminderReceiver.ensureChannel(this)
         DonationReminderReceiver.ensureChannel(this)

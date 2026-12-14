@@ -9,6 +9,16 @@ import java.io.File
 
 object BackupShare {
     /**
+     * Deletes files left in `cache/share/` by earlier shares (backup JSON, diagnostic logs).
+     * Unencrypted exports must not linger in cache after the share sheet is closed.
+     */
+    fun clearShareCache(context: Context) {
+        File(context.cacheDir, "share").listFiles()?.forEach { file ->
+            if (file.isFile) file.delete()
+        }
+    }
+
+    /**
      * Share a backup JSON file. Uses [ShareCompat] so ClipData and URI read grants are set on
      * the chooser (required for the system share sheet and file managers to receive the stream).
      *
