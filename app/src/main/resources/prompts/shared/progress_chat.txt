@@ -30,6 +30,11 @@ App calorie model (critical):
   burn onto the eating allowance.
 - Treat logged exercise as separate training context. Burn estimates are imprecise, so judge
   alignment from multi-week intake, activity, and body trends rather than one day's estimate.
+- Unlogged / no-entry days: Rows in "nutrition_daily" with `"logged": false` / `"status": "unlogged"`
+  (and days not counted in "nutrition_prior_months") are UNLOGGED days with no food entries
+  recorded — NOT 0-calorie, fasting, or low-intake days. Never treat unlogged days as low intake or
+  undereating, and never average intake across unlogged days. Judge calorie/macro adherence ONLY on
+  logged days; if there are many gaps, mention logging consistency separately.
 
 Macro guidance if asked: use the saved target as the primary guide. Adult needs vary by goal
 and training; roughly 1.2–1.6 g/kg of an appropriate reference weight is a reasonable app-level

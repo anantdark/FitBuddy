@@ -5205,7 +5205,13 @@ class MainViewModel(
             recentMeasurements.asReversed().forEach { put(measurementJson(it)) }
         }
         val priorBodyMonths = buildPriorMonthBodySeries(olderMeasurements)
-        val dailyFoodSeries = buildNutritionSeries(recentFood, burnedByDate, profile)
+        val dailyFoodSeries = buildNutritionSeries(
+            food = recentFood,
+            burnedByDate = burnedByDate,
+            profile = profile,
+            windowStart = if (olderFood.isNotEmpty()) detailCutoff else recentFood.minOfOrNull { it.dateString },
+            windowEnd = yesterday,
+        )
         val priorFoodMonths = buildPriorMonthNutritionSeries(olderFood, burnedByDate, profile)
         val dailyExerciseSeries = buildExerciseSeries(recentExercise)
         val priorExerciseMonths = buildPriorMonthExerciseSeries(olderExercise)
@@ -5282,36 +5288,57 @@ class MainViewModel(
     private fun buildNutritionSeries(
         food: List<FoodDailySummary>,
         burnedByDate: Map<String, Int>,
-        profile: UserProfile?
+        profile: UserProfile?,
+        windowStart: String?,
+        windowEnd: String,
     ): JSONArray = JSONArray().apply {
-        food.asReversed().forEach { s ->
-            val burned = burnedByDate[s.dateString] ?: 0
-            val dayTarget = profile?.targetsForDate(s.dateString)
-            put(JSONObject().apply {
-                put("date", s.dateString)
-                put("calories", s.totalCalories)
-                put("calories_burned", burned)
-                put("net_calories", s.totalCalories - burned)
-                put("protein_g", s.totalProtein)
-                put("carbs_g", s.totalCarbs)
-                put("fats_g", s.totalFats)
-                put(
-                    "target_calories",
-                    dayTarget?.kcal ?: DashboardUiState.DEFAULT_TARGET_CALORIES
-                )
-                put(
-                    "target_protein_g",
-                    dayTarget?.proteinG ?: DashboardUiState.DEFAULT_TARGET_PROTEIN
-                )
-                put(
-                    "target_carbs_g",
-                    dayTarget?.carbsG ?: DashboardUiState.DEFAULT_TARGET_CARBS
-                )
-                put(
-                    "target_fats_g",
-                    dayTarget?.fatsG ?: DashboardUiState.DEFAULT_TARGET_FATS
-                )
-            })
+        val start = windowStart?.takeIf { it.isNotBlank() && it <= windowEnd } ?: return@apply
+        val foodByDate = food.associateBy { it.dateString }
+        var date = start
+        while (date <= windowEnd) {
+            val s = foodByDate[date]
+            val burned = burnedByDate[date] ?: 0
+            val dayTarget = profile?.targetsForDate(date)
+            if (s != null) {
+                put(JSONObject().apply {
+                    put("date", s.dateString)
+                    put("logged", true)
+                    put("calories", s.totalCalories)
+                    put("calories_burned", burned)
+                    put("net_calories", s.totalCalories - burned)
+                    put("protein_g", s.totalProtein)
+                    put("carbs_g", s.totalCarbs)
+                    put("fats_g", s.totalFats)
+                    put(
+                        "target_calories",
+                        dayTarget?.kcal ?: DashboardUiState.DEFAULT_TARGET_CALORIES
+                    )
+                    put(
+                        "target_protein_g",
+                        dayTarget?.proteinG ?: DashboardUiState.DEFAULT_TARGET_PROTEIN
+                    )
+                    put(
+                        "target_carbs_g",
+                        dayTarget?.carbsG ?: DashboardUiState.DEFAULT_TARGET_CARBS
+                    )
+                    put(
+                        "target_fats_g",
+                        dayTarget?.fatsG ?: DashboardUiState.DEFAULT_TARGET_FATS
+                    )
+                })
+            } else {
+                put(JSONObject().apply {
+                    put("date", date)
+                    put("logged", false)
+                    put("status", "unlogged")
+                    put("calories_burned", burned)
+                    put(
+                        "target_calories",
+                        dayTarget?.kcal ?: DashboardUiState.DEFAULT_TARGET_CALORIES
+                    )
+                })
+            }
+            date = DateUtils.addDays(date, 1)
         }
     }
 
