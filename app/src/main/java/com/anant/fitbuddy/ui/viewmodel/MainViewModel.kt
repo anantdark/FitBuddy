@@ -1143,6 +1143,59 @@ class MainViewModel(
                 recordNutritionTargets = true
             )
         }
+
+        // Biweekly auto-recalculation when targets were set via personalized targets (not manually).
+        settingsRepository.settings
+            .map { it.autoRecalculateTargetsEnabled }
+            .distinctUntilChanged()
+            .onEach { enabled ->
+                if (!enabled) return@onEach
+                runCatching { maybeAutoRecalculatePersonalizedTargets() }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private suspend fun maybeAutoRecalculatePersonalizedTargets() {
+        val currentSettings = settingsRepository.settings.first()
+        if (!currentSettings.autoRecalculateTargetsEnabled) return
+        val profile = repository.activeProfile.mapNotNull { it }.first()
+        // Only recalculate if targets were set by personalized targets (goalRationale != null), not manually.
+        if (!profile.hasBasicsConfigured() || profile.goalRationale.isNullOrBlank()) return
+
+        val today = DateUtils.today(currentSettings.dayChangeHour)
+        val lastDate = listOfNotNull(
+            currentSettings.autoRecalculateTargetsLastDate.takeIf { it.isNotBlank() },
+            profile.nutritionTargetHistory.maxOfOrNull { it.from }?.takeIf { it.isNotBlank() },
+            profile.lastUpdatedTimestamp.takeIf { it > 0L }?.let { DateUtils.format(it) }
+        ).maxOrNull() ?: return
+
+        if (today < DateUtils.addDays(lastDate, AUTO_RECALC_TARGETS_INTERVAL_DAYS)) return
+
+        val planningContext = buildTargetPlanningContext(
+            age = profile.age,
+            heightCm = profile.heightCm,
+            weightKg = profile.weightKg,
+            sex = profile.sex,
+            activityLevel = profile.activityLevel,
+            goal = profile.goal,
+            forceRecalculation = true
+        )
+        val plan = planningContext.options.defaultPlan
+        repository.saveProfileRecordingTargets(
+            profile = profile.copy(
+                dailyTargetCalories = plan.dailyTargetCalories,
+                targetProteinG = plan.targetProteinG,
+                targetCarbsG = plan.targetCarbsG,
+                targetFatsG = plan.targetFatsG,
+                goal = plan.recommendedGoal.ifBlank { profile.goal },
+                activityLevel = plan.recommendedActivityLevel ?: profile.activityLevel,
+                goalRationale = plan.rationale,
+                lastUpdatedTimestamp = System.currentTimeMillis()
+            ),
+            effectiveFromDate = today,
+            recordNutritionTargets = true
+        )
+        settingsRepository.setAutoRecalculateTargetsLastDate(today)
     }
 
     /** Reactive: true when the preferred provider is configured for live AI calls. */
@@ -2690,6 +2743,7 @@ class MainViewModel(
                 recordNutritionTargets = applyNutritionTargets
             )
             manualTargetsOverride = false
+            settingsRepository.setAutoRecalculateTargetsLastDate(DateUtils.today(settings.value.dayChangeHour))
             _targetPlan.update {
                 TargetPlanUiState(appliedRevision = it.appliedRevision + 1)
             }
@@ -5444,6 +5498,8 @@ class MainViewModel(
         private const val TARGET_NUTRITION_WINDOW_DAYS = 28
         /** Calendar days of day-level nutrition/exercise/body detail for AI insights. */
         private const val PROGRESS_DETAIL_DAYS = 30
+        /** Days between automatic recalculations of personalized calorie/macro targets. */
+        private const val AUTO_RECALC_TARGETS_INTERVAL_DAYS = 14
     }
 }
 

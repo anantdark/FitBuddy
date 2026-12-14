@@ -16,6 +16,7 @@ Features:
 • Dashboard — daily calorie ring, combined food/exercise/water log, macro breakdown
 • Daily log reminder — optional daily nudge; enable Smart notification to get it only on days with no food logged yet
 • Body goals — track weight, body-fat percentage, BMR, and muscle mass; current weight follows the newest reading; manually save calorie and macro targets, or calculate fresh adult targets with transparent Mifflin–St Jeor/TDEE estimates, quality-gated weight/body-fat/muscle trends, bounded AI-assisted personalization, activity guidance; AI can choose only between exact plans generated safely on-device
+• Auto-refresh targets — personalized calorie and macro targets recalculate every two weeks (toggle in Settings → Tracking & Goals); manually set targets are never changed
 • Analytics — weekly or rolling 30-day calorie intake vs target, target-weight body charts, and a compact GitHub-style six-month calorie-burn heatmap
 • Encrypted backups — AES-256-GCM; gzip; optional cloud with append-only chunks
 • Loading animations — choose Analyzing / Insights wait animations in Settings
