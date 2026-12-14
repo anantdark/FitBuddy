@@ -537,6 +537,8 @@
     <string name="settings_enable_cloud_backup_short">Encrypted on device. Copy your Support ID to restore later.</string>
     <string name="settings_create_new_cloud_chunk">Create new cloud chunk</string>
     <string name="settings_daily_log_reminder">Daily log reminder</string>
+    <string name="settings_smart_log_reminder">Smart notification</string>
+    <string name="settings_smart_log_reminder_hint">Only notify if you haven\'t logged any food for the day yet.</string>
     <string name="settings_database_name">Database name</string>
     <string name="settings_day_starts_at">Day starts at</string>
     <string name="settings_debug_builds_restore_from_cloud_only">Debug builds restore from cloud only during onboarding (Support ID). Uploads stay off.</string>

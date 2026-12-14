@@ -82,6 +82,9 @@ interface FoodLogDao {
     @Query("SELECT COUNT(*) FROM food_logs")
     suspend fun count(): Int
 
+    @Query("SELECT COUNT(*) FROM food_logs WHERE dateString = :dateString")
+    suspend fun countForDate(dateString: String): Int
+
     @Query("SELECT MIN(dateString) FROM food_logs")
     suspend fun getEarliestDateString(): String?
 
