@@ -77,8 +77,15 @@
         <p>
           When you analyze a meal photo or text, estimate workout calories, use Progress Coach,
           or request optional AI-assisted target selection, FitBuddy sends only the content
-          needed for that feature to the provider you configured. This can include meal photos
-          or descriptions, relevant profile details, and compressed progress metrics.
+          needed for that feature to the provider you configured. Before sending, you can
+          expand the in-app <strong>“What is sent to AI?”</strong> preview to see the exact
+          fields and active provider.
+        </p>
+        <p>
+          Meal and workout requests send your meal photo or text plus minimal daily context
+          (date, age, sex, current weight, daily calorie target, and remaining calories today).
+          Body-composition readings, Health Connect hydration/sleep, and your name are not
+          included. Progress Coach sends compressed progress metrics without your name.
         </p>
         <p>
           A target-selection request can include age, sex, height, current weight, selected
@@ -94,7 +101,9 @@
           <a href="health-target-methodology.html#ai">calculation and AI boundary</a>.
         </p>
         <p>
-          Choose a provider you trust — their retention rules apply. Prefer local Ollama if you want analysis on your network.
+          Choose a provider you trust — their retention rules apply. Free-tier AI endpoints
+          (such as free OpenRouter or Gemini tiers) may log prompts for abuse prevention or
+          model improvement. Prefer local Ollama if you want analysis to stay on your own network.
           FitBuddy does not upload your full history to a FitBuddy app server — there isn’t one.
         </p>
       </section>
@@ -102,13 +111,20 @@
       <section id="cloud">
         <h2>Optional personal cloud backup</h2>
         <p>
-          When enabled, FitBuddy can upload <strong>gzip-compressed, AES-256-GCM encrypted</strong>
-          backups keyed by your Support ID. Encryption happens on-device before upload.
-          A custom password is optional (blank uses Support ID–based protection for convenience).
+          When enabled, FitBuddy uploads <strong>gzip-compressed, AES-256-GCM encrypted</strong>
+          backups keyed by your Support ID through FitBuddy’s Vercel proxy to MongoDB Atlas.
+          Encryption happens on-device before upload. You can set a strong custom password
+          during onboarding or in Settings (or use the Support ID default for convenience).
           Off by default. Details: <a href="encryption.html">Encryption</a>.
         </p>
         <p>
-          To request deletion of a cloud backup you no longer control from the app, email
+          <strong>Retention:</strong> Cloud backups automatically expire after
+          <strong>1 year</strong> of inactivity (<strong>2 years</strong> for supporters).
+          Every new backup refreshes the expiration timer.
+        </p>
+        <p>
+          To request earlier deletion of a cloud backup, use <strong>Delete all my data</strong>
+          in Settings → Backup or email
           <a href="mailto:fitbuddy31@proton.me">fitbuddy31@proton.me</a> with your Support ID.
         </p>
       </section>
@@ -116,6 +132,7 @@
       <section id="network">
         <h2>Other network use</h2>
         <ul>
+          <li><strong>Health Connect</strong> — opt-in on-device Android Health Connect sync; never uploaded to FitBuddy servers</li>
           <li><strong>OpenRouter OAuth</strong> — browser sign-in when you choose it</li>
           <li><strong>Open Food Facts</strong> — barcode product lookup (decode is on-device); optional contribution when you add a missing product</li>
           <li><strong>Exercise catalog / demo GIFs</strong> — catalog JSON and GIFs via CDN (cached on disk after first fetch)</li>
@@ -128,13 +145,15 @@
       <section id="sentry">
         <h2>Optional crash reports (Sentry)</h2>
         <p>
-          If crash reporting is enabled, anonymous crash/ANR data may be sent to help fix bugs.
-          Traffic goes through FitBuddy’s cloud ingest to Sentry. Your name is not sent.
+          If crash reporting is enabled, anonymous crash/ANR data and periodic app-health
+          heartbeats may be sent to help fix bugs. Traffic goes through FitBuddy’s Vercel
+          ingest proxy to Sentry. Your name is never sent.
           <strong>Not sent:</strong> meals, photos, API keys, freeform food text.
         </p>
         <p>
-          Opt out anytime in Settings. Share your Support ID when asking for help.
-          To request deletion of Sentry events tied to your Support ID, email
+          Opt out anytime in Settings — opting out stops both crash reports and heartbeats.
+          Share your Support ID when asking for help. To request deletion of Sentry events
+          tied to your Support ID, email
           <a href="mailto:fitbuddy31@proton.me">fitbuddy31@proton.me</a>.
         </p>
       </section>
@@ -142,8 +161,8 @@
       <section id="rights">
         <h2>Your rights &amp; deletion</h2>
         <ul>
-          <li><strong>Local data</strong> — delete entries in-app, export/import JSON, or uninstall.</li>
-          <li><strong>Cloud backup / Sentry</strong> — email
+          <li><strong>Local data</strong> — delete entries in-app, export/import JSON, clear app storage, or uninstall.</li>
+          <li><strong>Cloud backup / Sentry</strong> — use <strong>Delete all my data</strong> in Settings → Backup, or email
             <a href="mailto:fitbuddy31@proton.me">fitbuddy31@proton.me</a>
             with your Support ID and what you want removed.</li>
           <li><strong>AI providers</strong> — contact the provider you configured; FitBuddy does not control their retention.</li>
