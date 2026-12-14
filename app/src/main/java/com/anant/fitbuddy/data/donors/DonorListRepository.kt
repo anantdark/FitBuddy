@@ -93,11 +93,13 @@ class DonorListRepository(
                     signupDate = signupDate,
                     preSignupNotBefore = preSignupNotBefore,
                 )
-        }
+        }.sortedByDescending { DonorBadgeRules.lifetimeUsd(it) }
     }
 
     fun allDisplayableDonors(file: DonorsFile): List<DonorEntry> =
-        file.donors.filter { it.hasDisplayInfo && it.normalizedHash.isNotEmpty() }
+        file.donors
+            .filter { it.hasDisplayInfo && it.normalizedHash.isNotEmpty() }
+            .sortedByDescending { DonorBadgeRules.lifetimeUsd(it) }
 
     private fun fetchRemote(): DonorsFile? {
         return runCatching {
