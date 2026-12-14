@@ -79,10 +79,7 @@ object FreeScaleBridge {
     }
 
     private fun isPackageInstalled(pm: PackageManager, packageName: String): Boolean =
-        try {
-            pm.getPackageInfo(packageName, 0)
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
+        FreeScaleSignatureCheck.isInstalledAndTrusted(pm, packageName).also { trusted ->
+            if (!trusted) Log.w(TAG, "$packageName is not genuine FreeScale (signature mismatch or absent)")
         }
 }

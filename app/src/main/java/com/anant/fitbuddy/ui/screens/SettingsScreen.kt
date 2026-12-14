@@ -2032,6 +2032,57 @@ fun SettingsScreen(
                     Text(stringResource(R.string.settings_change_cloud_backup_password))
                 }
             }
+            var showDeleteAllDataDialog by remember { mutableStateOf(false) }
+            OutlinedButton(
+                onClick = { showDeleteAllDataDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                )
+            ) {
+                Text(stringResource(R.string.settings_delete_all_data))
+            }
+            if (showDeleteAllDataDialog) {
+                val subject = stringResource(R.string.settings_delete_all_data_email_subject)
+                val body = stringResource(
+                    R.string.settings_delete_all_data_email_body,
+                    settings.supportId.ifBlank { "(not generated yet)" }
+                )
+                AlertDialog(
+                    onDismissRequest = { showDeleteAllDataDialog = false },
+                    title = { Text(stringResource(R.string.settings_delete_all_data_dialog_title)) },
+                    text = {
+                        Text(
+                            text = stringResource(R.string.settings_delete_all_data_dialog_body),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteAllDataDialog = false
+                                val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                                    data = android.net.Uri.parse("mailto:fitbuddy31@proton.me")
+                                    putExtra(android.content.Intent.EXTRA_SUBJECT, subject)
+                                    putExtra(android.content.Intent.EXTRA_TEXT, body)
+                                }
+                                runCatching { context.startActivity(intent) }.onFailure {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        context.getString(R.string.donate_reminder_no_email_app_found),
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        ) { Text(stringResource(R.string.donate_reminder_email_developer)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteAllDataDialog = false }) {
+                            Text(stringResource(R.string.common_cancel))
+                        }
+                    }
+                )
+            }
         }
 
         // --- Updates & support (updates + crash reports) ---------------------------------
@@ -3903,12 +3954,17 @@ private fun rememberCloudPasswordFields(
 ): CloudPasswordFieldState {
     val isBlank = password.isEmpty() || password.all { it.isWhitespace() }
     val passwordsMatch = password == confirmPassword
-    val lengthValid = isBlank || password.length in 8..128
+    val issue = if (isBlank) null else com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.validate(password)
+    val lengthValid = issue == null
     val validationError = when {
-        !lengthValid && password.length < 8 ->
-            stringResource(R.string.main_password_must_be_at_least_8)
-        !lengthValid ->
-            stringResource(R.string.main_password_must_be_128_characters_or)
+        issue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_SHORT ->
+            stringResource(R.string.backup_password_too_short)
+        issue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_LONG ->
+            stringResource(R.string.backup_password_too_long)
+        issue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_COMMON ->
+            stringResource(R.string.backup_password_too_common)
+        issue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_SIMPLE ->
+            stringResource(R.string.backup_password_too_simple)
         !isBlank && confirmPassword.isNotEmpty() && !passwordsMatch ->
             stringResource(R.string.main_passwords_do_not_match)
         else -> null

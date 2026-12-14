@@ -27,7 +27,7 @@ Features:
 • Material You — dynamic color theming on Android 12+
 • Themes — pick a complete look in one tap (Material You, FitBuddy, Mako, Catppuccin or Christmas); Advanced lets you mix palette, shape and font. Christmas has its own holly-leaf shapes, a jolly rounded font, a bulb-wreath calorie ring, string lights, gentle snowfall, Santa's sleigh and animated tab icons; everyone gets the Christmas look on Dec 24-26, and a Reduce animations switch calms it all down
 • Crash reports — optional anonymous Sentry reports (off by default; opt in via Settings)
-• Health Connect — optional Integrations setting (off by default) with auto-sync (on by default) and per-metric import/export toggles: meals, weight, height, body fat, muscle mass, exercise, steps, hydration, sleep (hydration/sleep feed AI context)
+• Health Connect — optional Integrations setting (off by default) with auto-sync (on by default) and per-metric import/export toggles: meals, weight, height, body fat, muscle mass, exercise, steps, hydration, sleep
 • Diagnostic log — optional AI connection log you can export from Settings for support (no meals, photos, or keys)
 
 AI providers (configured at runtime in Settings):
@@ -40,12 +40,14 @@ Without a configured provider, the app works offline using the built-in simulato
 
 Privacy:
 • No ads, no tracking by default; no Android Auto Backup (local JSON + optional MongoDB only)
-• Crash reports (Sentry) are off by default on F-Droid builds; opt in under Settings
-• Cloud backup (MongoDB Atlas) is off by default; opt in under Settings → Backup; optional password
+• Purpose-bound AI requests — meal/exercise estimates send only minimal context (no body composition or name), with an in-app Privacy Preview showing what is sent
+• Crash reports & heartbeats (Sentry) carry no personal name and are off by default on F-Droid builds; opt in under Settings
+• Cloud backup (MongoDB Atlas) is off by default; opt in during onboarding or Settings → Backup with an optional strong passphrase/password; backups auto-expire after 1 year of inactivity (2 years for supporters)
 • Health Connect sync is off by default; opt in under Settings → Integrations (on-device sharing with apps you authorize)
+• FreeScale companion bridge verifies the app's signing certificate before exchanging measurements
 • AI providers are contacted only when you choose to enable them
 • Razorpay, payment apps, and GitHub Sponsors open only when you choose them; the UPI QR is stored locally
-• Privacy policy & deletion requests: https://anantdark.github.io/FitBuddy/privacy.html (fitbuddy31@proton.me)
+• Privacy policy & deletion requests (in-app Delete all my data button): https://anantdark.github.io/FitBuddy/privacy.html (fitbuddy31@proton.me)
 
 Updates on this F-Droid build are delivered by F-Droid. The GitHub update checker is disabled in this flavor.
 

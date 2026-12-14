@@ -394,18 +394,6 @@ data class AppSettings(
     val hasUserName: Boolean
         get() = displayFirstName.isNotEmpty()
 
-    /** First + last for Sentry heartbeat `username` attribute (blank when unnamed). */
-    val sentryUsername: String
-        get() {
-            val first = firstName.trim()
-            val last = lastName.trim()
-            return when {
-                first.isEmpty() -> ""
-                last.isEmpty() -> first
-                else -> "$first $last"
-            }.take(128)
-        }
-
     /**
      * Cloud backup implies crash reporting (one-way): enabling cloud turns crash reports on
      * and keeps them on; turning crash reports on never enables cloud.

@@ -75,7 +75,8 @@ class CloudRestoreIntegrationTest {
             exportedAt: Long,
             deviceName: String,
             macId: String,
-            recordCount: Int
+            recordCount: Int,
+            ttlDays: Int
         ) {
             uploadCallCount++
             uploadCapture = UploadCapture(

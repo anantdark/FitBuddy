@@ -85,7 +85,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.FitBuddy">
         <!-- Manual init in FitBuddyApp after reading opt-out + supportId from DataStore. -->
         <meta-data

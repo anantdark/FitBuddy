@@ -857,6 +857,7 @@ fun MainScreen(
                                 realToday = realToday,
                                 progressInsightState = progressInsightState,
                                 isAiConfigured = isAiOnline,
+                                aiProviderLabel = stringResource(settings.provider.displayNameRes()),
                                 animationChoice = settings.insightAnimationChoice,
                                 forceShowAnimation = settings.forceShowLoadingAnimations,
                                 onShiftMonth = viewModel::shiftAnalyticsMonth,
@@ -1362,6 +1363,7 @@ fun MainScreen(
     if (showTextDialog) {
         TextLogDialog(
             foodLogHint = regionPack.foodLogHint,
+            aiProviderLabel = stringResource(settings.provider.displayNameRes()),
             onDismiss = { showTextDialog = false },
             onSubmit = { text ->
                 showTextDialog = false
@@ -1599,11 +1601,16 @@ fun MainScreen(
     if (showExportDialog) {
         val exportIsBlank = exportPassword.isEmpty() || exportPassword.all { it.isWhitespace() }
         val exportPasswordsMatch = exportPassword == exportConfirmPassword
-        val exportLengthValid = exportIsBlank || exportPassword.length in 8..128
+        val exportIssue = if (exportIsBlank) null else com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.validate(exportPassword)
         val exportValidationError = when {
-            !exportLengthValid && exportPassword.length < 8 ->
-                stringResource(R.string.main_password_must_be_at_least_8)
-            !exportLengthValid -> stringResource(R.string.main_password_must_be_128_characters_or)
+            exportIssue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_SHORT ->
+                stringResource(R.string.backup_password_too_short)
+            exportIssue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_LONG ->
+                stringResource(R.string.backup_password_too_long)
+            exportIssue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_COMMON ->
+                stringResource(R.string.backup_password_too_common)
+            exportIssue == com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_SIMPLE ->
+                stringResource(R.string.backup_password_too_simple)
             !exportIsBlank && exportConfirmPassword.isNotEmpty() && !exportPasswordsMatch ->
                 stringResource(R.string.main_passwords_do_not_match)
             else -> null
@@ -1637,7 +1644,14 @@ fun MainScreen(
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (!exportIsBlank) {
+                    if (exportIsBlank) {
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.backup_export_unencrypted_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    } else {
                         Spacer(Modifier.size(8.dp))
                         OutlinedTextField(
                             value = exportConfirmPassword,
@@ -1663,7 +1677,14 @@ fun MainScreen(
                         showExportDialog = false
                     },
                     enabled = canExport
-                ) { Text(stringResource(R.string.main_share)) }
+                ) {
+                    Text(
+                        stringResource(
+                            if (exportIsBlank) R.string.backup_export_share_unencrypted
+                            else R.string.backup_export_share_encrypted
+                        )
+                    )
+                }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -1910,10 +1931,12 @@ private fun AiErrorDialog(
 @Composable
 private fun TextLogDialog(
     foodLogHint: String,
+    aiProviderLabel: String,
     onDismiss: () -> Unit,
     onSubmit: (String) -> Unit
 ) {
     var text by remember { mutableStateOf("") }
+    var showPrivacyPreview by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.main_describe_it)) },
@@ -1930,6 +1953,29 @@ private fun TextLogDialog(
                     label = { Text(stringResource(R.string.main_food_or_activity)) },
                     modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(Modifier.size(8.dp))
+                TextButton(
+                    onClick = { showPrivacyPreview = !showPrivacyPreview },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.privacy_preview_toggle),
+                        style = androidx.compose.material3.MaterialTheme.typography.labelMedium
+                    )
+                }
+                if (showPrivacyPreview) {
+                    Text(
+                        text = stringResource(R.string.privacy_preview_meal_body, aiProviderLabel),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.size(4.dp))
+                    Text(
+                        text = stringResource(R.string.privacy_preview_free_tier_note),
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         },
         confirmButton = {

@@ -35,8 +35,6 @@ data class HeartbeatInfo(
     val isDeveloper: Boolean = false,
     /** First food/exercise log day (`yyyy-MM-dd`); empty until minted. Heartbeats only. */
     val signupDate: String = "",
-    /** Display name for the heartbeat `username` attribute (may be blank). */
-    val username: String = "",
     /** True for the F-Droid product flavor (`BuildConfig.IS_FDROID`). */
     val isFdroid: Boolean = BuildConfig.IS_FDROID,
     val androidSdk: Int = Build.VERSION.SDK_INT,
@@ -269,10 +267,6 @@ object CrashReporter {
             val signup = info.signupDate.trim()
             if (signup.isNotEmpty()) {
                 add(SentryAttribute.stringAttribute(SIGNUP_DT_KEY, signup))
-            }
-            val username = info.username.trim()
-            if (username.isNotEmpty()) {
-                add(SentryAttribute.stringAttribute("username", username.take(128)))
             }
         }
         val attrs = SentryAttributes.of(*attrList.toTypedArray())

@@ -46,6 +46,7 @@ import com.anant.fitbuddy.ui.components.TextButton
 import com.anant.fitbuddy.ui.theme.isMakoStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -109,6 +110,7 @@ fun AnalyticsScreen(
     realToday: String,
     progressInsightState: ProgressInsightUiState,
     isAiConfigured: Boolean,
+    aiProviderLabel: String = "",
     animationChoice: String = AppSettings.LOADING_ANIM_RANDOM,
     forceShowAnimation: Boolean = false,
     onShiftMonth: (Int) -> Unit,
@@ -146,6 +148,7 @@ fun AnalyticsScreen(
             InsightCard(
                 state = progressInsightState,
                 isAiConfigured = isAiConfigured,
+                aiProviderLabel = aiProviderLabel,
                 animationChoice = animationChoice,
                 forceShowAnimation = forceShowAnimation,
                 onRequestInsight = onRequestInsight,
@@ -413,17 +416,44 @@ private fun SummaryStat(label: String, value: String) {
 private fun InsightCard(
     state: ProgressInsightUiState,
     isAiConfigured: Boolean,
+    aiProviderLabel: String,
     animationChoice: String,
     forceShowAnimation: Boolean = false,
     onRequestInsight: () -> Unit,
     onContinueChat: () -> Unit
 ) {
+    var showPrivacyPreview by remember { mutableStateOf(false) }
     ChartCard(title = stringResource(R.string.analytics_ai_progress_coach)) {
         Text(
             stringResource(R.string.analytics_generate_an_insight_from_your_charts),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (aiProviderLabel.isNotBlank()) {
+            androidx.compose.material3.TextButton(
+                onClick = { showPrivacyPreview = !showPrivacyPreview },
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.privacy_preview_toggle),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+            if (showPrivacyPreview) {
+                Text(
+                    text = stringResource(R.string.privacy_preview_progress_body, aiProviderLabel),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.privacy_preview_free_tier_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+        }
         Spacer(Modifier.height(12.dp))
 
         state.error?.let {

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Enforce HTTPS for all cloud AI providers, public APIs, and distribution hosts.
+   Cleartext remains permitted only for user-configured local/LAN self-hosted servers
+   (e.g. Ollama / LM Studio on a local network), because Android's network_security_config
+   does not support RFC-1918 CIDR ranges.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">openrouter.ai</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">openai.com</domain>
+        <domain includeSubdomains="true">ollama.com</domain>
+        <domain includeSubdomains="true">openfoodfacts.org</domain>
+        <domain includeSubdomains="true">jsdelivr.net</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">f-droid.org</domain>
+        <domain includeSubdomains="true">vercel.app</domain>
+    </domain-config>
+</network-security-config>

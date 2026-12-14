@@ -1305,36 +1305,52 @@ class MainViewModel(
     fun completeRegionSelection(
         region: AppRegion,
         crashReportingEnabled: Boolean? = null,
-        cloudBackupEnabled: Boolean? = null
+        cloudBackupEnabled: Boolean? = null,
+        cloudBackupPassword: CharArray? = null
     ) {
         if (_regionSelectionSaving.value) return
         _regionSelectionSaving.value = true
         viewModelScope.launch {
-            val current = settings.value
-            var cloudOn = (cloudBackupEnabled ?: current.cloudBackupEnabled) &&
-                CloudProxyAuth.cloudUploadsAllowed()
-            var attestError: String? = null
-            if (cloudOn) {
-                settingsRepository.ensureSupportId()
-                attestError = attestForCloudEnable()
-                if (attestError != null) cloudOn = false
-                else settingsRepository.setCloudBackupPasswordBlob(null)
-            }
-            val reporting = (crashReportingEnabled ?: current.crashReportingEnabled) || cloudOn
-            settingsRepository.save(
-                current.copy(
-                    region = region.name,
-                    crashReportingEnabled = reporting,
-                    cloudBackupEnabled = cloudOn,
-                    cloudAutoUploadEnabled = if (cloudOn) true else current.cloudAutoUploadEnabled,
-                    cloudBackupPasswordSet = if (cloudOn) false else current.cloudBackupPasswordSet
+            try {
+                val current = settings.value
+                var cloudOn = (cloudBackupEnabled ?: current.cloudBackupEnabled) &&
+                    CloudProxyAuth.cloudUploadsAllowed()
+                var attestError: String? = null
+                var hasCustomPassword = false
+                if (cloudOn) {
+                    settingsRepository.ensureSupportId()
+                    attestError = attestForCloudEnable()
+                    if (attestError != null) {
+                        cloudOn = false
+                    } else if (cloudBackupPassword != null && cloudBackupPassword.isNotEmpty()) {
+                        settingsRepository.setCloudBackupPasswordBlob(
+                            com.anant.fitbuddy.data.backup.crypto.BackupPasswordStore.encrypt(
+                                cloudBackupPassword
+                            )
+                        )
+                        hasCustomPassword = true
+                    } else {
+                        settingsRepository.setCloudBackupPasswordBlob(null)
+                    }
+                }
+                val reporting = (crashReportingEnabled ?: current.crashReportingEnabled) || cloudOn
+                settingsRepository.save(
+                    current.copy(
+                        region = region.name,
+                        crashReportingEnabled = reporting,
+                        cloudBackupEnabled = cloudOn,
+                        cloudAutoUploadEnabled = if (cloudOn) true else current.cloudAutoUploadEnabled,
+                        cloudBackupPasswordSet = if (cloudOn) hasCustomPassword else current.cloudBackupPasswordSet
+                    )
                 )
-            )
-            CrashReporter.setReportingEnabled(reporting)
-            if (attestError != null) {
-                _analysisState.update { it.copy(userMessage = attestError) }
+                CrashReporter.setReportingEnabled(reporting)
+                if (attestError != null) {
+                    _analysisState.update { it.copy(userMessage = attestError) }
+                }
+            } finally {
+                cloudBackupPassword?.fill('\u0000')
+                _regionSelectionSaving.value = false
             }
-            _regionSelectionSaving.value = false
         }
     }
 
@@ -1491,8 +1507,7 @@ class MainViewModel(
             aiProvider = s.provider.name,
             recordCount = recordCount,
             isDeveloper = s.developerModeUnlocked,
-            signupDate = s.signupDate,
-            username = s.sentryUsername
+            signupDate = s.signupDate
         )
         val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
         val kind = if (force) HeartbeatKind.CONFETTI else HeartbeatKind.DAILY
@@ -4597,13 +4612,18 @@ class MainViewModel(
         aiSettings: AppSettings,
         region: AppRegion,
         crashReportingEnabled: Boolean,
-        cloudBackupEnabled: Boolean = false
+        cloudBackupEnabled: Boolean = false,
+        cloudBackupPassword: CharArray? = null
     ) {
         if (_forceFullOnboarding.value) {
+            cloudBackupPassword?.fill('\u0000')
             finishOnboardingPreview()
             return
         }
-        if (_onboardingSaving.value) return
+        if (_onboardingSaving.value) {
+            cloudBackupPassword?.fill('\u0000')
+            return
+        }
         _onboardingSaving.value = true
         viewModelScope.launch {
             runCatching {
@@ -4613,11 +4633,22 @@ class MainViewModel(
                 val current = settings.value
                 var cloudOn = cloudBackupEnabled && CloudProxyAuth.cloudUploadsAllowed()
                 var attestError: String? = null
+                var hasCustomPassword = false
                 if (cloudOn) {
                     settingsRepository.ensureSupportId()
                     attestError = attestForCloudEnable()
-                    if (attestError != null) cloudOn = false
-                    else settingsRepository.setCloudBackupPasswordBlob(null)
+                    if (attestError != null) {
+                        cloudOn = false
+                    } else if (cloudBackupPassword != null && cloudBackupPassword.isNotEmpty()) {
+                        settingsRepository.setCloudBackupPasswordBlob(
+                            com.anant.fitbuddy.data.backup.crypto.BackupPasswordStore.encrypt(
+                                cloudBackupPassword
+                            )
+                        )
+                        hasCustomPassword = true
+                    } else {
+                        settingsRepository.setCloudBackupPasswordBlob(null)
+                    }
                 }
                 // Cloud backup implies crash reporting.
                 val crashOn = crashReportingEnabled || cloudOn
@@ -4629,7 +4660,7 @@ class MainViewModel(
                         crashReportingEnabled = crashOn,
                         cloudBackupEnabled = cloudOn,
                         cloudAutoUploadEnabled = if (cloudOn) true else current.cloudAutoUploadEnabled,
-                        cloudBackupPasswordSet = if (cloudOn) false else current.cloudBackupPasswordSet,
+                        cloudBackupPasswordSet = if (cloudOn) hasCustomPassword else current.cloudBackupPasswordSet,
                         provider = aiSettings.provider,
                         openRouterApiKeys = aiSettings.openRouterApiKeys,
                         openRouterApiKey = aiSettings.openRouterApiKey,
@@ -4971,48 +5002,13 @@ class MainViewModel(
     private suspend fun buildUserStateContext(): String {
         val state = dashboardState.value
         val profile = state.profile
-        val latest = latestMeasurement.value
-        val settingsNow = settings.value
-        val wellness = if (
-            settingsNow.healthConnectEnabled &&
-            (settingsNow.healthConnectMetrics.importHydration ||
-                settingsNow.healthConnectMetrics.importSleep)
-        ) {
-            repository.healthConnectWellnessContext()
-        } else {
-            null
-        }
         return JSONObject().apply {
             put("date", _selectedDate.value)
             put("age", profile?.age ?: JSONObject.NULL)
             put("sex", profile?.sex ?: JSONObject.NULL)
-            put("goal", profile?.goal ?: JSONObject.NULL)
-            put("activity_level", profile?.activityLevel ?: JSONObject.NULL)
             put("weight_kg", profile?.weightKg ?: JSONObject.NULL)
-            put("height_cm", profile?.heightCm ?: JSONObject.NULL)
             put("daily_target_calories", state.targetCalories)
-            put("target_protein_g", state.targetProtein)
-            put("consumed_calories_today", state.consumedCalories)
-            put("burned_calories_today", state.burnedCalories)
-            put("net_calories_today", state.netCalories)
             put("remaining_calories_today", state.remainingCalories)
-            put("latest_measurement", latest?.let(::measurementJson) ?: JSONObject.NULL)
-            if (wellness != null) {
-                if (
-                    settingsNow.healthConnectMetrics.importHydration &&
-                    wellness.hydrationMlToday != null
-                ) {
-                    put("hydration_ml_today", wellness.hydrationMlToday)
-                    put("hydration_date", wellness.hydrationDate ?: JSONObject.NULL)
-                }
-                if (
-                    settingsNow.healthConnectMetrics.importSleep &&
-                    wellness.sleepMinutesLastNight != null
-                ) {
-                    put("sleep_minutes_last_night", wellness.sleepMinutesLastNight)
-                    put("sleep_ended_date", wellness.sleepEndedDate ?: JSONObject.NULL)
-                }
-            }
         }.toString()
     }
 
@@ -5274,12 +5270,7 @@ class MainViewModel(
             ?.map { it.totalCalories }
             ?.average()
 
-        val firstName = settings.value.displayFirstName
         return JSONObject().apply {
-            put(
-                "first_name",
-                firstName.takeIf { it.isNotEmpty() } ?: JSONObject.NULL
-            )
             put("age", profile?.age?.takeIf { it > 0 } ?: JSONObject.NULL)
             put("sex", profile?.sex?.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
             put("height_cm", profile?.heightCm?.takeIf { it > 0 } ?: JSONObject.NULL)

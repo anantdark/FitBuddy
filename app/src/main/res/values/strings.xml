@@ -280,7 +280,7 @@
     <string name="main_last_name_optional">Last name (optional)</string>
     <string name="main_no_camera_app_available_use_gallery">No camera app available. Use Gallery instead.</string>
     <string name="main_no_diagnostic_log_yet">No diagnostic log yet</string>
-    <string name="main_optionally_protect_this_backup_with_a">Optionally protect this backup with a password, then choose where to send it.</string>
+    <string name="main_optionally_protect_this_backup_with_a">Optionally protect this backup with a strong passphrase (e.g., 3+ random words like purple-lantern-river) or a 12+ character mixed password, then choose where to send it.</string>
     <string name="main_password">Password</string>
     <string name="main_password_optional">Password (optional)</string>
     <string name="main_password_must_be_128_characters_or">Password must be 128 characters or fewer</string>
@@ -599,7 +599,7 @@
     <string name="settings_openrouter">OpenRouter</string>
     <string name="settings_opens_the_full_first_run_ui">Opens the full first-run UI as a throwaway preview. Does not change profile, AI keys, region, or crash reporting. Force-stop the app to return home, or finish the preview — nothing is saved.</string>
     <string name="settings_opens_the_supporters_gallery_with_demo">Opens the supporters gallery with demo donor cards.</string>
-    <string name="settings_optionally_set_a_password_leave_blank">Optionally set a password. Leave blank to use default (Support ID) protection. To request remote deletion later, email fitbuddy31@proton.me with your Support ID (see Privacy in About).</string>
+    <string name="settings_optionally_set_a_password_leave_blank">Optionally set a strong passphrase (recommended — e.g., 3+ random words like purple-lantern-river) or a 12+ character mixed password. Leave blank to use default (Support ID) protection. To request remote deletion later, email fitbuddy31@proton.me with your Support ID (see Privacy in About).</string>
     <string name="settings_party_parrot">Party parrot</string>
     <string name="settings_paste_multiple_keys_separated_by_commas">Paste multiple keys separated by commas or new lines. Keys are masked and can\'t be copied after adding.</string>
     <string name="settings_per_slot_wait_ui_random_off">Per-slot wait UI: Random, Off (spinner), or a fixed animation for that slot.</string>
@@ -1325,4 +1325,37 @@
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
     </plurals>
+
+    <!-- Privacy preview, Art. 9 consent, and onboarding backup password -->
+    <string name="privacy_preview_toggle">What is sent to AI?</string>
+    <string name="privacy_preview_meal_body">Sent to %1$s: your meal/activity text or photo, date, age, sex, weight, daily calorie target, and remaining calories. Body composition, name, and full history are not sent.</string>
+    <string name="privacy_preview_progress_body">Sent to %1$s: your age, sex, height, weight, goal, activity level, 30 days of daily logs, and prior monthly averages. Your name is not sent.</string>
+    <string name="privacy_preview_free_tier_note">Note: Free AI tiers (such as Gemini unpaid API or OpenRouter free models) may log or review inputs under their own terms.</string>
+    <string name="onboarding_first_name_optional">First name (optional)</string>
+    <string name="onboarding_privacy_consent_title">Privacy &amp; health data</string>
+    <string name="onboarding_privacy_consent_body">Your health records stay on this device. When you use AI logging or insights, only the required context is sent to the AI provider you selected.</string>
+    <string name="onboarding_privacy_consent_checkbox">I agree to process my health data as described in the privacy policy</string>
+    <string name="onboarding_privacy_policy_link">Read privacy policy</string>
+    <string name="backup_password_optional_title">Backup encryption password</string>
+    <string name="backup_password_custom_label">Passphrase or strong password</string>
+    <string name="backup_password_passphrase_tip">Recommended: use a memorable 3+ word passphrase (16+ chars, e.g., purple-lantern-river) or a 12+ char mixed password.</string>
+    <string name="backup_password_confirm_label">Confirm password</string>
+    <string name="backup_password_use_default">Use default</string>
+    <string name="backup_password_create_custom">Create password</string>
+    <string name="backup_password_default_note">Using default encryption (linked to your Support ID). You can set a custom password anytime in Settings. If you use a custom password and forget it, your backup cannot be restored.</string>
+    <string name="backup_password_custom_warning">Important: there is no password recovery. If you forget your custom password, your cloud backup cannot be restored.</string>
+    <string name="backup_password_length_error">Password must be 8–128 characters.</string>
+    <string name="backup_password_mismatch_error">Passwords do not match.</string>
+    <string name="settings_delete_all_data">Delete all my data</string>
+    <string name="settings_delete_all_data_dialog_title">Request data deletion</string>
+    <string name="settings_delete_all_data_dialog_body">Local data can be removed anytime by clearing app storage or uninstalling FitBuddy. To delete your cloud backup and telemetry records from our servers, send an email to the developer with your Support ID.</string>
+    <string name="settings_delete_all_data_email_subject">FitBuddy Data Deletion Request</string>
+    <string name="settings_delete_all_data_email_body">Hi,\n\nPlease delete all cloud backup and telemetry data associated with my FitBuddy Support ID:\n\nSupport ID: %1$s\n\nThanks.</string>
+    <string name="backup_export_unencrypted_warning">Warning: Exporting without a password saves your health data and AI API keys as plain, readable JSON.</string>
+    <string name="backup_export_share_unencrypted">Share unencrypted</string>
+    <string name="backup_export_share_encrypted">Share encrypted</string>
+    <string name="backup_password_too_short">Use at least 12 characters for a strong backup password.</string>
+    <string name="backup_password_too_long">Password must be 128 characters or fewer.</string>
+    <string name="backup_password_too_common">Avoid common words, keyboard patterns, or sequences like 1234.</string>
+    <string name="backup_password_too_simple">Mix uppercase, lowercase, numbers, and symbols (not just a word + numbers), or use a 3+ word passphrase (16+ chars).</string>
 </resources>

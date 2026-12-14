@@ -233,14 +233,19 @@ class MainActivity : AppCompatActivity() {
                                     if (needsCrashStep) null else settings.crashReportingEnabled
                                 )
                             }
+                            var pendingCloudPassword by remember {
+                                mutableStateOf<CharArray?>(null)
+                            }
                             when {
                                 showCloudStep && pendingCloudChoice == null -> {
                                     CloudBackupOptInScreen(
                                         initialEnabled = false,
                                         cloudAttestUi = cloudAttestUi,
                                         onRetryAttest = viewModel::retryCloudAttestation,
-                                        onContinue = { enabled ->
+                                        onContinue = { enabled, customPassword ->
                                             pendingCloudChoice = enabled && cloudAttestUi.ready
+                                            pendingCloudPassword?.fill('\u0000')
+                                            pendingCloudPassword = customPassword
                                             if (pendingCloudChoice == true) {
                                                 pendingCrashChoice = true
                                                 CrashReporter.setReportingEnabled(true)
@@ -280,8 +285,10 @@ class MainActivity : AppCompatActivity() {
                                             viewModel.completeRegionSelection(
                                                 region,
                                                 crashReportingEnabled = crashOn,
-                                                cloudBackupEnabled = pendingCloudChoice == true
+                                                cloudBackupEnabled = pendingCloudChoice == true,
+                                                cloudBackupPassword = pendingCloudPassword
                                             )
+                                            pendingCloudPassword = null
                                         },
                                         onBack = when {
                                             pendingCloudChoice == true && showCloudStep -> {

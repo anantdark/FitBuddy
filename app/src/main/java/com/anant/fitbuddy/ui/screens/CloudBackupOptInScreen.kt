@@ -19,6 +19,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.anant.fitbuddy.ui.components.AppSwitch
 import com.anant.fitbuddy.ui.components.Button
@@ -46,17 +48,35 @@ import kotlinx.coroutines.delay
 @Composable
 fun CloudBackupOptInScreen(
     initialEnabled: Boolean,
-    onContinue: (enabled: Boolean) -> Unit,
+    onContinue: (enabled: Boolean, customPassword: CharArray?) -> Unit,
     onBack: (() -> Unit)? = null,
     cloudAttestUi: CloudAttestUi = CloudAttestUi(ready = true),
     onRetryAttest: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var enabled by remember(initialEnabled) { mutableStateOf(initialEnabled) }
+    var useCustomPassword by remember { mutableStateOf(false) }
+    var customPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
     val attestReady = cloudAttestUi.ready
     LaunchedEffect(attestReady) {
         if (!attestReady) enabled = false
     }
+    val passwordIssue = com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.validate(customPassword)
+    val passwordStrengthError = when (passwordIssue) {
+        com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_SHORT ->
+            stringResource(R.string.backup_password_too_short)
+        com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_LONG ->
+            stringResource(R.string.backup_password_too_long)
+        com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_COMMON ->
+            stringResource(R.string.backup_password_too_common)
+        com.anant.fitbuddy.data.backup.crypto.BackupPasswordValidator.Issue.TOO_SIMPLE ->
+            stringResource(R.string.backup_password_too_simple)
+        null -> null
+    }
+    val passwordsMatch = customPassword == confirmPassword
+    val customPasswordValid = passwordIssue == null && passwordsMatch
+    val canContinue = !(enabled && attestReady && useCustomPassword && !customPasswordValid)
 
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(cloudAttestUi.retryAfterMs, cloudAttestUi.busy, cloudAttestUi.ready) {
@@ -92,7 +112,16 @@ fun CloudBackupOptInScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                 }
                 Button(
-                    onClick = { onContinue(enabled && attestReady) },
+                    onClick = {
+                        val finalEnabled = enabled && attestReady
+                        val pwd = if (finalEnabled && useCustomPassword) {
+                            customPassword.toCharArray()
+                        } else {
+                            null
+                        }
+                        onContinue(finalEnabled, pwd)
+                    },
+                    enabled = canContinue,
                     modifier = Modifier.weight(1f)
                 ) { Text(stringResource(R.string.backup_continue)) }
             }
@@ -189,6 +218,82 @@ fun CloudBackupOptInScreen(
             }
 
             if (enabled && attestReady) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.backup_password_optional_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    if (useCustomPassword) {
+                        Button(
+                            onClick = { useCustomPassword = true },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.backup_password_create_custom)) }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        OutlinedButton(
+                            onClick = { useCustomPassword = false },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.backup_password_use_default)) }
+                    } else {
+                        OutlinedButton(
+                            onClick = { useCustomPassword = true },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.backup_password_create_custom)) }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = { useCustomPassword = false },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.backup_password_use_default)) }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                if (useCustomPassword) {
+                    Text(
+                        text = stringResource(R.string.backup_password_passphrase_tip),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = customPassword,
+                        onValueChange = { customPassword = it },
+                        label = { Text(stringResource(R.string.backup_password_custom_label)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        isError = customPassword.isNotEmpty() && passwordStrengthError != null,
+                        supportingText = if (customPassword.isNotEmpty() && passwordStrengthError != null) {
+                            { Text(passwordStrengthError) }
+                        } else null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text(stringResource(R.string.backup_password_confirm_label)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        isError = confirmPassword.isNotEmpty() && !passwordsMatch,
+                        supportingText = if (confirmPassword.isNotEmpty() && !passwordsMatch) {
+                            { Text(stringResource(R.string.backup_password_mismatch_error)) }
+                        } else null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.backup_password_custom_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.backup_password_default_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.backup_crash_reports_will_also_be_enabled),

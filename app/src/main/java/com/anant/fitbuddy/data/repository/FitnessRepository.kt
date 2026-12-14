@@ -540,6 +540,18 @@ class FitnessRepository(
      * is on, otherwise the Support ID. If a custom password is flagged but can't be recovered on this
      * device, this throws rather than silently downgrading the cloud copy to Support-ID protection.
      */
+    private suspend fun cloudBackupTtlDays(supportId: String): Int {
+        val isSupporter = runCatching {
+            val repo = com.anant.fitbuddy.data.donors.DonorListRepository(settingsRepository)
+            repo.containsSupportId(repo.cachedOrEmpty(), supportId)
+        }.getOrDefault(false)
+        return if (isSupporter) {
+            MongoBackupRepository.SUPPORTER_TTL_DAYS
+        } else {
+            MongoBackupRepository.DEFAULT_TTL_DAYS
+        }
+    }
+
     private suspend fun resolveUploadPassword(settings: AppSettings, supportId: String): CharArray {
         if (settings.cloudBackupPasswordSet) {
             val stored = settingsRepository.getCloudBackupPasswordBlob()
@@ -659,6 +671,7 @@ class FitnessRepository(
                     }
                     val deviceName = DeviceIdentity.deviceName(backupManager.appContext)
                     val macId = DeviceIdentity.macId(backupManager.appContext)
+                    val ttlDays = cloudBackupTtlDays(supportId)
 
                     mongoBackupRepository.uploadChunk(
                         baseUrl = MongoUriVault.baseUrl(),
@@ -675,7 +688,8 @@ class FitnessRepository(
                         deviceName = deviceName,
                         macId = macId,
                         recordCount = backupManager.countRecords(frozenSegment),
-                        headTipChunkId = newTipId
+                        headTipChunkId = newTipId,
+                        ttlDays = ttlDays
                     )
                     mongoBackupRepository.uploadChunk(
                         baseUrl = MongoUriVault.baseUrl(),
@@ -692,7 +706,8 @@ class FitnessRepository(
                         deviceName = deviceName,
                         macId = macId,
                         recordCount = backupManager.countRecords(tip),
-                        headTipChunkId = newTipId
+                        headTipChunkId = newTipId,
+                        ttlDays = ttlDays
                     )
                     frozen = BackupTipBuilder.indexAfterFreezing(
                         previous = frozen,
@@ -713,6 +728,7 @@ class FitnessRepository(
                 } else {
                     val tipId = frozen.tipChunkId.ifBlank { supportId }
                     val tipIndex = BackupChunkIds.parseChunkIndex(tipId, supportId) ?: 0
+                    val ttlDays = cloudBackupTtlDays(supportId)
                     mongoBackupRepository.uploadChunk(
                         baseUrl = MongoUriVault.baseUrl(),
                         apiKey = CloudProxyAuth.bearer(),
@@ -730,7 +746,8 @@ class FitnessRepository(
                         deviceName = DeviceIdentity.deviceName(backupManager.appContext),
                         macId = DeviceIdentity.macId(backupManager.appContext),
                         recordCount = backupManager.countRecords(tip),
-                        headTipChunkId = if (tipId != supportId) tipId else null
+                        headTipChunkId = if (tipId != supportId) tipId else null,
+                        ttlDays = ttlDays
                     )
                     if (frozen.tipChunkId.isBlank()) {
                         saveFrozenIndex(frozen.copy(tipChunkId = supportId))
@@ -974,6 +991,7 @@ class FitnessRepository(
                 )
             }.getOrDefault(emptyList())
             val apiKey = CloudProxyAuth.bearer()
+            val ttlDays = cloudBackupTtlDays(supportId)
 
             if (chain.size > 1) {
                 for (doc in chain) {
@@ -1006,7 +1024,8 @@ class FitnessRepository(
                             DeviceIdentity.deviceName(backupManager.appContext)
                         },
                         macId = doc.macId.ifBlank { DeviceIdentity.macId(backupManager.appContext) },
-                        recordCount = chunkRecordCount
+                        recordCount = chunkRecordCount,
+                        ttlDays = ttlDays
                     )
                 }
             } else {

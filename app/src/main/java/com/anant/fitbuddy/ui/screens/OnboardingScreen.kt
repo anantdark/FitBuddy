@@ -182,7 +182,8 @@ fun OnboardingScreen(
         aiSettings: AppSettings,
         region: AppRegion,
         crashReportingEnabled: Boolean,
-        cloudBackupEnabled: Boolean
+        cloudBackupEnabled: Boolean,
+        cloudBackupPassword: CharArray?
     ) -> Unit,
     onCompleteAiOnly: (AppSettings) -> Unit = {},
     modifier: Modifier = Modifier
@@ -195,6 +196,8 @@ fun OnboardingScreen(
     // Crash page only when the build defaults reporting off (F-Droid / debug).
     val showCrashStep = !initialCrashReportingEnabled
     var cloudBackupChoice by remember { mutableStateOf(false) }
+    var cloudBackupPassword by remember { mutableStateOf<CharArray?>(null) }
+    var privacyConsentAccepted by remember { mutableStateOf(false) }
     var crashReportingChoice by remember(initialCrashReportingEnabled) {
         mutableStateOf(initialCrashReportingEnabled)
     }
@@ -449,8 +452,10 @@ fun OnboardingScreen(
             buildAiSettings(),
             region,
             crashReportingEnabled,
-            cloudBackupEnabled
+            cloudBackupEnabled,
+            cloudBackupPassword
         )
+        cloudBackupPassword = null
     }
 
     fun stepBeforeRegion(): Int = when {
@@ -527,8 +532,10 @@ fun OnboardingScreen(
             initialEnabled = cloudBackupChoice,
             cloudAttestUi = cloudAttestUi,
             onRetryAttest = onRetryCloudAttest,
-            onContinue = { enabled ->
+            onContinue = { enabled, customPassword ->
                 cloudBackupChoice = enabled && cloudAttestUi.ready
+                cloudBackupPassword?.fill('\u0000')
+                cloudBackupPassword = customPassword
                 if (cloudBackupChoice) {
                     // Cloud backup requires crash reporting — skip the crash opt-in page.
                     crashReportingChoice = true
@@ -998,6 +1005,46 @@ fun OnboardingScreen(
                             )
                             val goalOptions = GOAL_OPTION_RES.map { it.first to stringResource(it.second) }
                             OnboardingDropdown(stringResource(R.string.onboarding_goal), goal, goalOptions) { goal = it }
+
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                text = stringResource(R.string.onboarding_privacy_consent_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.onboarding_privacy_consent_body),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                androidx.compose.material3.Checkbox(
+                                    checked = privacyConsentAccepted,
+                                    onCheckedChange = { privacyConsentAccepted = it }
+                                )
+                                Text(
+                                    text = stringResource(R.string.onboarding_privacy_consent_checkbox),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            TextButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                Uri.parse("https://anantdark.github.io/FitBuddy/privacy.html")
+                                            ).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                                        )
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.onboarding_privacy_policy_link))
+                            }
                         }
                     }
                 }
@@ -1059,7 +1106,7 @@ fun OnboardingScreen(
                         }
                         Button(
                             modifier = Modifier.weight(1f),
-                            enabled = !busy,
+                            enabled = !busy && (step != 2 || privacyConsentAccepted),
                             onClick = {
                                 when (step) {
                                     0 -> {

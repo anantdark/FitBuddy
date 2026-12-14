@@ -71,7 +71,8 @@ class CloudUploadEncryptionContractTest {
             exportedAt: Long,
             deviceName: String,
             macId: String,
-            recordCount: Int
+            recordCount: Int,
+            ttlDays: Int
         ) {
             lastCapture = CapturedArgs(
                 baseUrl = baseUrl,

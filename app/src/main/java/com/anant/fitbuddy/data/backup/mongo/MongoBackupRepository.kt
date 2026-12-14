@@ -13,6 +13,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
 /** One cloud backup chunk document returned by the Vercel proxy. */
@@ -57,7 +58,8 @@ open class MongoBackupRepository(
         exportedAt: Long,
         deviceName: String,
         macId: String,
-        recordCount: Int = 0
+        recordCount: Int = 0,
+        ttlDays: Int = DEFAULT_TTL_DAYS
     ) = uploadChunk(
         baseUrl = baseUrl,
         apiKey = apiKey,
@@ -72,7 +74,8 @@ open class MongoBackupRepository(
         exportedAt = exportedAt,
         deviceName = deviceName,
         macId = macId,
-        recordCount = recordCount
+        recordCount = recordCount,
+        ttlDays = ttlDays
     )
 
     open suspend fun uploadChunk(
@@ -90,7 +93,8 @@ open class MongoBackupRepository(
         deviceName: String,
         macId: String,
         recordCount: Int = 0,
-        headTipChunkId: String? = null
+        headTipChunkId: String? = null,
+        ttlDays: Int = DEFAULT_TTL_DAYS
     ) = withContext(Dispatchers.IO) {
         val id = supportId.trim()
         require(id.isNotBlank()) { "Support ID is blank — cannot upload backup" }
@@ -102,6 +106,8 @@ open class MongoBackupRepository(
             .put("schemaVersion", BackupData.CURRENT_VERSION)
             // ISO-8601 UTC so Atlas / Compass show a readable time (legacy docs used epoch ms).
             .put("exportedAt", formatExportedAtIso(exportedAt))
+            .put("ttlDays", ttlDays)
+            .put("expiresAt", computeExpiresAtIso(exportedAt, ttlDays))
             .put("appPackage", BuildConfig.APPLICATION_ID)
             .put("appVersion", BuildConfig.VERSION_NAME)
             .put("deviceName", deviceName.trim().take(128))
@@ -278,11 +284,20 @@ open class MongoBackupRepository(
     }
 
     companion object {
+        const val DEFAULT_TTL_DAYS = 365
+        const val SUPPORTER_TTL_DAYS = 730
+
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
 
         /** UTC ISO-8601 with millis, e.g. `2026-11-21T22:34:02.149Z`. */
         fun formatExportedAtIso(epochMillis: Long): String =
             Instant.ofEpochMilli(epochMillis.coerceAtLeast(0L)).toString()
+
+        /** UTC ISO-8601 expiration timestamp refreshed on each backup upload. */
+        fun computeExpiresAtIso(exportedAtMillis: Long, ttlDays: Int = DEFAULT_TTL_DAYS): String =
+            Instant.ofEpochMilli(exportedAtMillis.coerceAtLeast(0L))
+                .plus(ttlDays.coerceAtLeast(1).toLong(), ChronoUnit.DAYS)
+                .toString()
 
         private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)

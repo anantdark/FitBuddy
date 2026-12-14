@@ -13,7 +13,8 @@ import kotlinx.coroutines.runBlocking
  * Same-device bridge for FreeScale: upsert / export body measurements via [call].
  *
  * Authority: `${applicationId}.bridge.measurements`
- * Allowed callers: `com.anant.freescale` and `com.anant.freescale.debug`.
+ * Allowed callers: `com.anant.freescale` and `com.anant.freescale.debug`, and only when the
+ * caller's signing certificate matches the pinned FreeScale digest in [FreeScaleSignatureCheck].
  */
 class MeasurementBridgeProvider : ContentProvider() {
 
@@ -72,8 +73,9 @@ class MeasurementBridgeProvider : ContentProvider() {
     private fun assertCallerAllowed() {
         val pkg = callingPackage
             ?: error("Missing calling package")
-        if (pkg !in ALLOWED_PACKAGES) {
-            Log.w(TAG, "reject caller=$pkg allowed=$ALLOWED_PACKAGES")
+        val pm = context?.packageManager ?: error("App not ready")
+        if (!FreeScaleSignatureCheck.isInstalledAndTrusted(pm, pkg)) {
+            Log.w(TAG, "reject caller=$pkg (name or signing certificate not pinned)")
             error("Caller not allowed: $pkg")
         }
         Log.i(TAG, "allow caller=$pkg")
@@ -118,9 +120,5 @@ class MeasurementBridgeProvider : ContentProvider() {
         const val KEY_JSON = "json"
         const val KEY_INSERTED = "inserted"
 
-        val ALLOWED_PACKAGES = setOf(
-            "com.anant.freescale",
-            "com.anant.freescale.debug",
-        )
     }
 }
