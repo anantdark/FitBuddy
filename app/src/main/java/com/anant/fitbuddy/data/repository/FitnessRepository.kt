@@ -1066,6 +1066,8 @@ class FitnessRepository(
 
     fun getFoodLogsForDate(dateString: String): Flow<List<FoodLog>> = foodLogDao.getFoodLogsByDate(dateString)
 
+    suspend fun hasFoodLoggedForDate(dateString: String): Boolean = foodLogDao.countForDate(dateString) > 0
+
     fun getExerciseLogsForDate(dateString: String): Flow<List<ExerciseLog>> = exerciseLogDao.getExerciseLogsByDate(dateString)
 
     fun getExerciseBurnToday(dateString: String): Flow<Int?> = exerciseLogDao.getTotalBurnedForDate(dateString)

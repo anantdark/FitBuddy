@@ -133,16 +133,25 @@ object ProgressMetricsCompressor {
         }
         for (i in 0 until array.length()) {
             val s = array.getJSONObject(i)
-            appendLine(
-                "${shortDate(s.optString("date"))}|" +
-                    s.optInt("calories") + "|" +
-                    s.optInt("calories_burned") + "|" +
-                    s.optInt("net_calories") + "|" +
-                    s.optMacro("protein_g") + "|" +
-                    s.optMacro("carbs_g") + "|" +
-                    s.optMacro("fats_g") + "|" +
-                    s.optInt("target_calories")
-            )
+            val isUnlogged = !s.optBoolean("logged", true) || s.optString("status") == "unlogged"
+            if (isUnlogged) {
+                appendLine(
+                    "${shortDate(s.optString("date"))}|UNLOGGED|" +
+                        s.optInt("calories_burned") + "|-|-|-|-|" +
+                        s.optInt("target_calories")
+                )
+            } else {
+                appendLine(
+                    "${shortDate(s.optString("date"))}|" +
+                        s.optInt("calories") + "|" +
+                        s.optInt("calories_burned") + "|" +
+                        s.optInt("net_calories") + "|" +
+                        s.optMacro("protein_g") + "|" +
+                        s.optMacro("carbs_g") + "|" +
+                        s.optMacro("fats_g") + "|" +
+                        s.optInt("target_calories")
+                )
+            }
         }
     }
 

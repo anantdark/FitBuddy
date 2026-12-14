@@ -192,6 +192,7 @@ class SettingsRepository(context: Context) {
             teaQuickAddMl = (prefs[KEY_TEA_QUICK_ML] ?: WaterDrinkKind.TEA.defaultMl)
                 .coerceIn(AppSettings.QUICK_ADD_ML_MIN, AppSettings.QUICK_ADD_ML_MAX),
             dailyLogReminderEnabled = prefs[KEY_DAILY_LOG_REMINDER] ?: true,
+            dailyLogReminderSmart = prefs[KEY_DAILY_LOG_REMINDER_SMART] ?: false,
             dailyLogReminderHour = (prefs[KEY_DAILY_LOG_REMINDER_HOUR]
                 ?: AppSettings.DEFAULT_REMINDER_HOUR).coerceIn(0, 23),
             dailyLogReminderMinute = (prefs[KEY_DAILY_LOG_REMINDER_MINUTE]
@@ -604,6 +605,7 @@ class SettingsRepository(context: Context) {
             prefs[KEY_TEA_QUICK_ML] = settings.teaQuickAddMl
                 .coerceIn(AppSettings.QUICK_ADD_ML_MIN, AppSettings.QUICK_ADD_ML_MAX)
             prefs[KEY_DAILY_LOG_REMINDER] = settings.dailyLogReminderEnabled
+            prefs[KEY_DAILY_LOG_REMINDER_SMART] = settings.dailyLogReminderSmart
             prefs[KEY_DAILY_LOG_REMINDER_HOUR] = settings.dailyLogReminderHour.coerceIn(0, 23)
             prefs[KEY_DAILY_LOG_REMINDER_MINUTE] = settings.dailyLogReminderMinute.coerceIn(0, 59)
             prefs[KEY_DONATION_REMINDER] = settings.donationReminderEnabled
@@ -932,6 +934,7 @@ class SettingsRepository(context: Context) {
         val KEY_TEA_QUICK_ML = intPreferencesKey("tea_quick_add_ml")
         val KEY_MODEL_COOLDOWNS = stringPreferencesKey("ai_model_cooldowns")
         val KEY_DAILY_LOG_REMINDER = booleanPreferencesKey("daily_log_reminder_enabled")
+        val KEY_DAILY_LOG_REMINDER_SMART = booleanPreferencesKey("daily_log_reminder_smart")
         val KEY_DAILY_LOG_REMINDER_HOUR = intPreferencesKey("daily_log_reminder_hour")
         val KEY_DAILY_LOG_REMINDER_MINUTE = intPreferencesKey("daily_log_reminder_minute")
         val KEY_DONATION_REMINDER = booleanPreferencesKey("donation_reminder_enabled")

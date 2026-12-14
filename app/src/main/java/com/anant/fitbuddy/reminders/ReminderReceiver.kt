@@ -14,25 +14,41 @@ import androidx.core.app.NotificationManagerCompat
 import com.anant.fitbuddy.FitBuddyApp
 import com.anant.fitbuddy.MainActivity
 import com.anant.fitbuddy.R
+import com.anant.fitbuddy.util.DateUtils
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 /** Fires the daily log reminder notification and re-arms the next alarm. */
 class ReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION_FIRE) return
-        val app = context.applicationContext
+        val app = context.applicationContext as? FitBuddyApp ?: return
         val settings = runBlocking {
-            (app as? FitBuddyApp)?.settingsRepository?.settings?.first()
-        } ?: return
+            app.settingsRepository.settings.first()
+        }
 
         if (!settings.dailyLogReminderEnabled) {
             ReminderScheduler.cancel(app)
             return
         }
 
-        postReminderNotification(app, isTest = false)
+        val shouldPost = if (settings.dailyLogReminderSmart) {
+            val today = DateUtils.today(settings.dayChangeHour)
+            runBlocking {
+                withContext(Dispatchers.IO) {
+                    !app.repository.hasFoodLoggedForDate(today)
+                }
+            }
+        } else {
+            true
+        }
+
+        if (shouldPost) {
+            postReminderNotification(app, isTest = false)
+        }
 
         ReminderScheduler.scheduleNext(
             app,

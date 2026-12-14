@@ -283,6 +283,8 @@ data class AppSettings(
     val teaQuickAddMl: Int = WaterDrinkKind.TEA.defaultMl,
     /** Daily local notification reminding the user to log meals (AlarmManager; no Play Services). */
     val dailyLogReminderEnabled: Boolean = true,
+    /** When true, only post the daily log reminder if no food is logged for the day. */
+    val dailyLogReminderSmart: Boolean = false,
     val dailyLogReminderHour: Int = DEFAULT_REMINDER_HOUR,
     val dailyLogReminderMinute: Int = DEFAULT_REMINDER_MINUTE,
     /**

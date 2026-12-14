@@ -13,6 +13,11 @@ The data is a COMPRESSED snapshot (oldest→newest):
 - EX30 / EX_PRIOR: past-month daily burn vs older month averages/totals
 - Header "targets" kcal is the CURRENT full-day TDEE estimate. Each NUT30 row's day_target is the
   target that was in force on that date — judge adherence against day_target, not the header.
+- Unlogged / no-entry days (critical): Rows marked `UNLOGGED` in NUT30 (and days not counted in
+  NUT_PRIOR `days`) are UNLOGGED days with no food entries recorded — NOT 0-calorie, fasting, or
+  low-intake days. Never treat `UNLOGGED` days as low intake or undereating, and never average
+  calories across unlogged days. Judge calorie/macro intake ONLY on logged days; if many days are
+  `UNLOGGED`, note the logging gap separately rather than calling it low intake.
 
 Addressing the user (critical):
 - If the profile header includes a token starting with "name" (right after "profile="),

@@ -40,6 +40,20 @@
 <table>
   <tr>
     <td align="center" valign="top" width="260">
+      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/cloxer.jpg" width="200" height="200" alt="Cloxer" />
+      <br />
+      <strong>CLOXER</strong>
+      <br />
+      <code>No. 1002 · LEGENDARY</code>
+    </td>
+    <td align="center" valign="top" width="260">
+      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/vincefickoo.jpg" width="200" height="200" alt="Vincefickoo" />
+      <br />
+      <strong>VINCEFICKOO</strong>
+      <br />
+      <code>No. 1004 · GENEROUS</code>
+    </td>
+    <td align="center" valign="top" width="260">
       <a href="https://www.instagram.com/philautian_art/">
         <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/philautian.jpg" width="200" height="200" alt="Philautian" />
       </a>
@@ -48,13 +62,8 @@
       <br />
       <code>No. 1001 · OG SUPPORTER</code>
     </td>
-    <td align="center" valign="top" width="260">
-      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/cloxer.jpg" width="200" height="200" alt="Cloxer" />
-      <br />
-      <strong>CLOXER</strong>
-      <br />
-      <code>No. 1002 · OG SUPPORTER</code>
-    </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="260">
       <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/abhi.jpg" width="200" height="200" alt="Abhi" />
       <br />
@@ -63,18 +72,18 @@
       <code>No. 1003 · OG SUPPORTER</code>
     </td>
     <td align="center" valign="top" width="260">
-      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/vincefickoo.jpg" width="200" height="200" alt="Vincefickoo" />
-      <br />
-      <strong>VINCEFICKOO</strong>
-      <br />
-      <code>No. 1004 · OG SUPPORTER</code>
-    </td>
-    <td align="center" valign="top" width="260">
       <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/prabhu.jpg" width="200" height="200" alt="Prabhu" />
       <br />
       <strong>PRABHU</strong>
       <br />
       <code>No. 1005 · OG SUPPORTER</code>
+    </td>
+    <td align="center" valign="top" width="260">
+      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/deku-midoriya.jpg" width="200" height="200" alt="Deku Midoriya" />
+      <br />
+      <strong>DEKU MIDORIYA</strong>
+      <br />
+      <code>No. 1006 · SUPPORTER</code>
     </td>
   </tr>
 </table>

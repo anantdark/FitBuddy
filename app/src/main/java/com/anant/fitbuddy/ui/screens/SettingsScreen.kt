@@ -1105,6 +1105,15 @@ fun SettingsScreen(
                         )
                     }
                 }
+                SettingToggleRow(
+                    title = stringResource(R.string.settings_smart_log_reminder),
+                    checked = settings.dailyLogReminderSmart,
+                    onCheckedChange = { enabled ->
+                        onSave(settings.copy(dailyLogReminderSmart = enabled))
+                    },
+                    hintTitle = stringResource(R.string.settings_smart_log_reminder),
+                    hint = stringResource(R.string.settings_smart_log_reminder_hint)
+                )
                 if (!ReminderScheduler.canScheduleExactAlarms(context)) {
                     Text(
                         text = stringResource(R.string.settings_exact_alarms_are_off_for_fitbuddy),
