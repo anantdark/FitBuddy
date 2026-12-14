@@ -285,6 +285,13 @@ data class AppSettings(
     val dailyLogReminderEnabled: Boolean = true,
     /** When true, only post the daily log reminder if no food is logged for the day. */
     val dailyLogReminderSmart: Boolean = false,
+    /**
+     * When true and calorie targets were set via personalized targets (not manually),
+     * automatically recalculate and apply fresh targets every 14 days.
+     */
+    val autoRecalculateTargetsEnabled: Boolean = true,
+    /** ISO `yyyy-MM-dd` of the last biweekly auto-recalculation (blank if never run). */
+    val autoRecalculateTargetsLastDate: String = "",
     val dailyLogReminderHour: Int = DEFAULT_REMINDER_HOUR,
     val dailyLogReminderMinute: Int = DEFAULT_REMINDER_MINUTE,
     /**

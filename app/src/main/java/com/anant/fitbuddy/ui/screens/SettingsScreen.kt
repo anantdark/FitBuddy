@@ -577,6 +577,7 @@ fun SettingsScreen(
         AiStatusBanner(isConfigured = settings.isConfigured, provider = settings.provider)
 
         // --- AI provider -----------------------------------------------------------------
+        SettingsGroupHeader(stringResource(R.string.settings_group_ai_data))
         SettingsCard(title = stringResource(R.string.settings_ai_provider), initiallyExpanded = false) {
             SettingToggleRow(
                 title = stringResource(R.string.settings_auto_failover),
@@ -940,6 +941,7 @@ fun SettingsScreen(
         }
 
         // --- Profile (name + permanent body attrs) ---------------------------------------
+        SettingsGroupHeader(stringResource(R.string.settings_group_personal))
         SettingsCard(title = stringResource(R.string.settings_profile), initiallyExpanded = false) {
             SettingField(
                 label = "First name",
@@ -992,6 +994,7 @@ fun SettingsScreen(
         }
 
         // --- Themes (colors + fonts) — supporters only ------------------------------------
+        SettingsGroupHeader(stringResource(R.string.settings_group_appearance))
         var themesLockToastAt by remember { mutableLongStateOf(0L) }
         var showThemesSupportDialog by remember { mutableStateOf(false) }
         val themesUnlocked = isSupporter || settings.developerUnlockThemes
@@ -1046,8 +1049,8 @@ fun SettingsScreen(
             )
         }
 
-        // --- Preferences (reminders + animations + language + region) --------------------
-        SettingsCard(title = stringResource(R.string.settings_preferences), initiallyExpanded = false) {
+        // --- Notifications ---------------------------------------------------------------
+        SettingsCard(title = stringResource(R.string.settings_notifications), initiallyExpanded = false) {
             SettingToggleRow(
                 title = stringResource(R.string.settings_daily_log_reminder),
                 checked = settings.dailyLogReminderEnabled,
@@ -1137,6 +1140,19 @@ fun SettingsScreen(
                     ) { Text(stringResource(R.string.settings_allow_exact_alarms)) }
                 }
             }
+        }
+
+        // --- Tracking & Goals ------------------------------------------------------------
+        SettingsCard(title = stringResource(R.string.settings_tracking_goals), initiallyExpanded = false) {
+            SettingToggleRow(
+                title = stringResource(R.string.settings_auto_recalculate_targets),
+                checked = settings.autoRecalculateTargetsEnabled,
+                onCheckedChange = { enabled ->
+                    onSaveQuiet(settings.copy(autoRecalculateTargetsEnabled = enabled))
+                },
+                hintTitle = stringResource(R.string.settings_auto_recalculate_targets),
+                hint = stringResource(R.string.settings_auto_recalculate_targets_hint)
+            )
             SettingToggleRow(
                 title = stringResource(R.string.settings_water_tracking),
                 checked = settings.waterTrackingEnabled,
@@ -1198,6 +1214,10 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+
+        // --- Display & Feedback ----------------------------------------------------------
+        SettingsCard(title = stringResource(R.string.settings_display_feedback), initiallyExpanded = false) {
             SettingToggleRow(
                 title = stringResource(R.string.settings_haptics),
                 checked = settings.hapticsEnabled,
@@ -1276,7 +1296,10 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            HorizontalDivider()
+        }
+
+        // --- Language & Region -----------------------------------------------------------
+        SettingsCard(title = stringResource(R.string.settings_language_region), initiallyExpanded = false) {
             Text(
                 text = stringResource(R.string.settings_language),
                 style = MaterialTheme.typography.titleSmall,
@@ -1409,6 +1432,7 @@ fun SettingsScreen(
         }
 
         // --- Integrations (Health Connect) ----------------------------------------------
+        SettingsGroupHeader(stringResource(R.string.settings_group_ai_data))
         SettingsCard(
             title = stringResource(R.string.settings_integrations),
             initiallyExpanded = false,
@@ -2011,6 +2035,7 @@ fun SettingsScreen(
         }
 
         // --- Updates & support (updates + crash reports) ---------------------------------
+        SettingsGroupHeader(stringResource(R.string.settings_group_app))
         SettingsCard(title = context.getString(R.string.settings_updates_support), initiallyExpanded = false) {
             Text(
                 text = "Installed ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})",
@@ -3059,6 +3084,17 @@ private fun DeveloperSection(
         }
         content()
     }
+}
+
+@Composable
+private fun SettingsGroupHeader(title: String) {
+    Text(
+        text = title.uppercase(Locale.getDefault()),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
+    )
 }
 
 @Composable

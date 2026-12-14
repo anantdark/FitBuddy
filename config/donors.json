@@ -61,6 +61,7 @@
       "tags": ["og"],
       "donations": [
         {
+          "amountUsd": 1.0,
           "at": "2026-12-02"
         }
       ]
@@ -72,6 +73,7 @@
       "linkUrl": "https://github.com/itxvampire-droid",
       "donations": [
         {
+          "amountUsd": 1.0,
           "at": "2026-12-14"
         }
       ]

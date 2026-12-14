@@ -193,6 +193,8 @@ class SettingsRepository(context: Context) {
                 .coerceIn(AppSettings.QUICK_ADD_ML_MIN, AppSettings.QUICK_ADD_ML_MAX),
             dailyLogReminderEnabled = prefs[KEY_DAILY_LOG_REMINDER] ?: true,
             dailyLogReminderSmart = prefs[KEY_DAILY_LOG_REMINDER_SMART] ?: false,
+            autoRecalculateTargetsEnabled = prefs[KEY_AUTO_RECALCULATE_TARGETS] ?: true,
+            autoRecalculateTargetsLastDate = prefs[KEY_AUTO_RECALCULATE_TARGETS_LAST_DATE] ?: "",
             dailyLogReminderHour = (prefs[KEY_DAILY_LOG_REMINDER_HOUR]
                 ?: AppSettings.DEFAULT_REMINDER_HOUR).coerceIn(0, 23),
             dailyLogReminderMinute = (prefs[KEY_DAILY_LOG_REMINDER_MINUTE]
@@ -606,6 +608,8 @@ class SettingsRepository(context: Context) {
                 .coerceIn(AppSettings.QUICK_ADD_ML_MIN, AppSettings.QUICK_ADD_ML_MAX)
             prefs[KEY_DAILY_LOG_REMINDER] = settings.dailyLogReminderEnabled
             prefs[KEY_DAILY_LOG_REMINDER_SMART] = settings.dailyLogReminderSmart
+            prefs[KEY_AUTO_RECALCULATE_TARGETS] = settings.autoRecalculateTargetsEnabled
+            prefs[KEY_AUTO_RECALCULATE_TARGETS_LAST_DATE] = settings.autoRecalculateTargetsLastDate
             prefs[KEY_DAILY_LOG_REMINDER_HOUR] = settings.dailyLogReminderHour.coerceIn(0, 23)
             prefs[KEY_DAILY_LOG_REMINDER_MINUTE] = settings.dailyLogReminderMinute.coerceIn(0, 59)
             prefs[KEY_DONATION_REMINDER] = settings.donationReminderEnabled
@@ -825,6 +829,12 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    suspend fun setAutoRecalculateTargetsLastDate(date: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_AUTO_RECALCULATE_TARGETS_LAST_DATE] = date.trim()
+        }
+    }
+
     private companion object {
         fun decodePinnedFilters(raw: String?): List<String> {
             if (raw.isNullOrBlank()) return emptyList()
@@ -935,6 +945,8 @@ class SettingsRepository(context: Context) {
         val KEY_MODEL_COOLDOWNS = stringPreferencesKey("ai_model_cooldowns")
         val KEY_DAILY_LOG_REMINDER = booleanPreferencesKey("daily_log_reminder_enabled")
         val KEY_DAILY_LOG_REMINDER_SMART = booleanPreferencesKey("daily_log_reminder_smart")
+        val KEY_AUTO_RECALCULATE_TARGETS = booleanPreferencesKey("auto_recalculate_targets_enabled")
+        val KEY_AUTO_RECALCULATE_TARGETS_LAST_DATE = stringPreferencesKey("auto_recalculate_targets_last_date")
         val KEY_DAILY_LOG_REMINDER_HOUR = intPreferencesKey("daily_log_reminder_hour")
         val KEY_DAILY_LOG_REMINDER_MINUTE = intPreferencesKey("daily_log_reminder_minute")
         val KEY_DONATION_REMINDER = booleanPreferencesKey("donation_reminder_enabled")
