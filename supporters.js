@@ -158,12 +158,15 @@
     return null;
   }
 
-  function cardStyle(donor) {
-    const lifetime = (donor.donations || []).reduce(
+  function lifetimeUsd(donor) {
+    return (donor.donations || []).reduce(
       (sum, d) => sum + Math.max(0, Number(d.amountUsd) || 0),
       0,
     );
-    const money = moneyBadge(lifetime);
+  }
+
+  function cardStyle(donor) {
+    const money = moneyBadge(lifetimeUsd(donor));
     if (money) return money;
     const tags = (donor.tags || []).map((t) => String(t).trim().toLowerCase());
     if (tags.includes("og")) return "OG";
@@ -172,11 +175,7 @@
 
   function badges(donor) {
     const out = [];
-    const lifetime = (donor.donations || []).reduce(
-      (sum, d) => sum + Math.max(0, Number(d.amountUsd) || 0),
-      0,
-    );
-    const money = moneyBadge(lifetime);
+    const money = moneyBadge(lifetimeUsd(donor));
     if (money === "GODLIKE") out.push("godlike");
     else if (money === "LEGENDARY") out.push("legendary");
     else if (money === "GENEROUS") out.push("generous");
@@ -352,13 +351,15 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const file = await res.json();
       const donors = Array.isArray(file.donors) ? file.donors : [];
-      const cards = [];
-      donors.forEach((donor, index) => {
-        const name = String(donor?.name || "").trim();
-        const hash = String(donor?.hash || "").trim();
-        if (!name || !hash) return;
-        cards.push(cardHtml(donor, index));
-      });
+      const cards = donors
+        .map((donor, index) => ({ donor, index }))
+        .filter(({ donor }) => {
+          const name = String(donor?.name || "").trim();
+          const hash = String(donor?.hash || "").trim();
+          return name && hash;
+        })
+        .sort((a, b) => lifetimeUsd(b.donor) - lifetimeUsd(a.donor))
+        .map(({ donor, index }) => cardHtml(donor, index));
 
       if (!cards.length) {
         root.innerHTML = `<p class="fine">No public supporter cards yet — be the first.</p>`;
