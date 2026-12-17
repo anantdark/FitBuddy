@@ -86,6 +86,15 @@
       <code>No. 1006 · SUPPORTER</code>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" width="260">
+      <img src="https://raw.githubusercontent.com/anantdark/FitBuddy/main/config/donors/meritumchristi.jpg" width="200" height="200" alt="MeritumChristi" />
+      <br />
+      <strong>MERITUMCHRISTI</strong>
+      <br />
+      <code>No. 1007 · LEGENDARY</code>
+    </td>
+  </tr>
 </table>
 
 [Docs supporters](https://anantdark.github.io/FitBuddy/#supporters) · [GitHub Sponsors](https://github.com/sponsors/anantdark) · [Telegram](https://t.me/fitbuddyapp)
