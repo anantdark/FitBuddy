@@ -203,9 +203,8 @@ class RemoteAiDataSourceTest {
     }
 
     @Test
-    fun `analyze rejects plain-text content from router alias or non-chat models`() = runTest {
-        // Reproduces "openrouter/free" load-balancing onto a content-safety classifier that
-        // replies with a plain-text verdict ("User Safety: safe") instead of JSON.
+    fun `analyze rejects plain-text content from non-chat models`() = runTest {
+        // Safety classifiers (and similar) reply with a plain-text verdict instead of JSON.
         val api = FakeAiApi(mutableListOf(chatResponse(content = "User Safety: safe")))
         val source = RemoteAiDataSource(api, moshi)
 
@@ -216,7 +215,7 @@ class RemoteAiDataSourceTest {
     }
 
     @Test
-    fun `fetchFreeVisionModels excludes router aliases, guard and content-safety classifiers`() = runTest {
+    fun `fetchFreeVisionModels keeps openrouter free router and excludes unsuitable models`() = runTest {
         fun freeVision(id: String, name: String) = ModelDto(
             id = id,
             name = name,
@@ -224,41 +223,45 @@ class RemoteAiDataSourceTest {
             pricing = PricingDto(prompt = "0", completion = "0")
         )
         val visionModel = freeVision("google/gemma-4-26b-a4b-it:free", "Gemma 4 26B")
-        val router = freeVision("openrouter/free", "Free router")
+        val freeRouter = freeVision("openrouter/free", "Free Models Router")
+        val autoRouter = freeVision("openrouter/auto", "Auto router")
         val safetyClassifier = freeVision("nvidia/nemotron-3.5-content-safety:free", "Nemotron Content Safety")
         val guardModel = freeVision("meta-llama/llama-guard-4-12b", "Llama Guard 4 12B")
         // Reproduces a real catalog entry: Lyria (music generation) reports an "image" input
         // modality (likely for cover-art prompts) and slips past the naive vision filter.
         val musicGenModel = freeVision("google/lyria-3-clip-preview", "Google: Lyria 3 Clip Preview")
         val api = FakeAiApi(modelsResponse = ModelsResponse(
-            listOf(visionModel, router, safetyClassifier, guardModel, musicGenModel)
+            listOf(visionModel, freeRouter, autoRouter, safetyClassifier, guardModel, musicGenModel)
         ))
         val source = RemoteAiDataSource(api, moshi)
 
         val result = source.fetchFreeVisionModels("key")
 
-        assertEquals(listOf("google/gemma-4-26b-a4b-it:free"), result.map { it.id })
+        assertEquals(listOf("openrouter/free", "google/gemma-4-26b-a4b-it:free"), result.map { it.id })
     }
 
     @Test
-    fun `fetchFreeModels excludes router aliases and content-safety classifiers`() = runTest {
+    fun `fetchFreeModels keeps openrouter free router and excludes unsuitable models`() = runTest {
         val textModel = ModelDto(
             id = "meta-llama/llama-3.3-70b-instruct:free",
             name = "Llama 3.3 70B",
             pricing = PricingDto(prompt = "0", completion = "0")
         )
-        val router = ModelDto(id = "openrouter/free", name = "Free router", pricing = PricingDto("0", "0"))
+        val freeRouter = ModelDto(id = "openrouter/free", name = "Free router", pricing = PricingDto("0", "0"))
+        val autoRouter = ModelDto(id = "openrouter/auto", name = "Auto router", pricing = PricingDto("0", "0"))
         val safetyClassifier = ModelDto(
             id = "nvidia/nemotron-3.5-content-safety:free",
             name = "Nemotron Content Safety",
             pricing = PricingDto("0", "0")
         )
-        val api = FakeAiApi(modelsResponse = ModelsResponse(listOf(textModel, router, safetyClassifier)))
+        val api = FakeAiApi(
+            modelsResponse = ModelsResponse(listOf(textModel, freeRouter, autoRouter, safetyClassifier))
+        )
         val source = RemoteAiDataSource(api, moshi)
 
         val result = source.fetchFreeModels("key")
 
-        assertEquals(listOf("meta-llama/llama-3.3-70b-instruct:free"), result.map { it.id })
+        assertEquals(listOf("openrouter/free", "meta-llama/llama-3.3-70b-instruct:free"), result.map { it.id })
     }
 
     @Test
@@ -355,6 +358,7 @@ class RemoteAiDataSourceTest {
             listOf("google/gemma-4-31b-it:free"),
             source.fetchFreeVisionModels("key", includePaid = false).map { it.id }
         )
+        // No OpenRouter ladder — live catalog sorts A–Z after openrouter/free (absent here).
         assertEquals(
             listOf("google/gemma-3-27b-it", "google/gemma-4-31b-it:free"),
             source.fetchFreeVisionModels("key", includePaid = true).map { it.id }

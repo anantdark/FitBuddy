@@ -10,6 +10,7 @@ class ModelIdValidationTest {
     fun `rejects bare gemini studio ids on openrouter`() {
         assertFalse(isPlausibleModelIdFor(AiProvider.OPENROUTER, "gemini-3-flash-preview"))
         assertFalse(isPlausibleModelIdFor(AiProvider.OPENROUTER, "gemini-2.5-flash"))
+        assertTrue(isPlausibleModelIdFor(AiProvider.OPENROUTER, "openrouter/free"))
         assertTrue(isPlausibleModelIdFor(AiProvider.OPENROUTER, "google/gemma-4-31b-it:free"))
         assertTrue(isPlausibleModelIdFor(AiProvider.OPENROUTER, "google/gemma-3-27b-it:free"))
         assertTrue(isPlausibleModelIdFor(AiProvider.OPENROUTER, "google/gemini-2.0-flash-001:free"))

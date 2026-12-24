@@ -473,6 +473,7 @@
     <string name="settings_applies_app_wide_the_mako_font">Applies app-wide. The Mako font pairs well with Mako components.</string>
     <string name="settings_apply_built_in_model_defaults">Apply built-in model defaults</string>
     <string name="settings_auto_failover">Auto failover</string>
+    <string name="settings_openrouter_routing_note">Default is openrouter/free — OpenRouter routes among free models that match your request (including photos). FitBuddy does not rotate models here; only API keys are retried on failure. The dropdown lists the live free catalog.</string>
     <string name="settings_auto_upload_on_startup">Auto-upload on startup</string>
     <string name="settings_available_for_supporters">Available for supporters</string>
     <string name="settings_backup">Backup</string>
