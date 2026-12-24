@@ -84,11 +84,9 @@ import com.anant.fitbuddy.data.model.ProgressChatSession
 import com.anant.fitbuddy.data.model.ProgressChatSessionMessage
 import com.anant.fitbuddy.data.settings.AiProvider
 import com.anant.fitbuddy.data.settings.AppSettings
-import com.anant.fitbuddy.data.settings.FailoverLadders
 import com.anant.fitbuddy.data.settings.PhotoQueueStore
 import com.anant.fitbuddy.data.settings.ProgressChatSessionStore
 import com.anant.fitbuddy.data.settings.SettingsRepository
-import com.anant.fitbuddy.data.remote.dto.ModelCatalogModality
 import com.anant.fitbuddy.reminders.DonationReminderScheduler
 import com.anant.fitbuddy.util.DateUtils
 import com.anant.fitbuddy.util.ProgressMetricsCompressor
@@ -1561,7 +1559,9 @@ class MainViewModel(
     ) {
         val cacheKey = "${provider.name}:$apiKey:$baseUrl:$includePaid"
         if (_models.value.isLoading) return
-        if (!force && _models.value.loaded && lastModelsCacheKey == cacheKey) return
+        // OpenRouter: always re-query /models (live free catalog); no app ladder cache.
+        val bypassCache = provider == AiProvider.OPENROUTER
+        if (!force && !bypassCache && _models.value.loaded && lastModelsCacheKey == cacheKey) return
         _models.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             runCatching {
@@ -1586,6 +1586,7 @@ class MainViewModel(
                     AiProvider.OPENAI -> repository.fetchOpenAiVisionModels(apiKey)
                 }
                 // Skip reachability probes when paid models are listed (never ping paid endpoints).
+                // OpenRouter Refresh still probes; auto-load only refetches the catalog.
                 if (force && !includePaid) {
                     filterReachableIfPossible(catalog, provider, apiKey, baseUrl)
                 } else {
@@ -1597,7 +1598,7 @@ class MainViewModel(
                     _models.update {
                         it.copy(isLoading = false, options = list, loaded = true, error = null)
                     }
-                    reconcilePreferredModelAfterCatalog(provider, list, forPhoto = true)
+                    // Keep saved / manually typed model ids even when absent from the live list.
                 }
                 .onFailure { e ->
                     _models.update {
@@ -1621,7 +1622,10 @@ class MainViewModel(
     ) {
         val cacheKey = "${provider.name}:$apiKey:$baseUrl:$includePaid"
         if (_textModels.value.isLoading) return
-        if (!force && _textModels.value.loaded && lastTextModelsCacheKey == cacheKey) return
+        val bypassCache = provider == AiProvider.OPENROUTER
+        if (!force && !bypassCache && _textModels.value.loaded && lastTextModelsCacheKey == cacheKey) {
+            return
+        }
         _textModels.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             runCatching {
@@ -1656,94 +1660,13 @@ class MainViewModel(
                     _textModels.update {
                         it.copy(isLoading = false, options = list, loaded = true, error = null)
                     }
-                    reconcilePreferredModelAfterCatalog(provider, list, forPhoto = false)
+                    // Keep saved / manually typed model ids even when absent from the live list.
                 }
                 .onFailure { e ->
                     _textModels.update {
                         it.copy(isLoading = false, error = e.message ?: str(R.string.vm_could_not_load_models))
                     }
                 }
-        }
-    }
-
-    /**
-     * If the preferred photo/text model for [provider] is missing from a freshly loaded
-     * catalog, switch to the next [FailoverLadders] pick and show a short pill.
-     * OpenAI is left alone (curated catalog). No-op when the list is empty.
-     */
-    private suspend fun reconcilePreferredModelAfterCatalog(
-        provider: AiProvider,
-        options: List<ModelOption>,
-        forPhoto: Boolean
-    ) {
-        if (provider == AiProvider.OPENAI || options.isEmpty()) return
-        val current = settings.value
-        val selected = when (provider) {
-            AiProvider.OPENROUTER -> if (forPhoto) {
-                current.openRouterModel
-            } else {
-                current.openRouterTextModel.ifBlank { current.openRouterModel }
-            }
-            AiProvider.GEMINI -> if (forPhoto) {
-                current.geminiModel
-            } else {
-                current.geminiTextModel.ifBlank { current.geminiModel }
-            }
-            AiProvider.OLLAMA -> if (forPhoto) {
-                current.ollamaModel
-            } else {
-                current.ollamaTextModel.ifBlank { current.ollamaModel }
-            }
-            AiProvider.CUSTOM -> if (forPhoto) {
-                current.customModel
-            } else {
-                current.customTextModel.ifBlank { current.customModel }
-            }
-            AiProvider.OPENAI -> return
-        }
-        if (selected.isBlank() || options.any { it.id == selected }) return
-        val modality = if (forPhoto) ModelCatalogModality.PHOTO else ModelCatalogModality.TEXT
-        val next = FailoverLadders.nextBest(
-            provider,
-            modality,
-            options.map { it.id },
-            selected
-        ) ?: return
-        val updated = when (provider) {
-            AiProvider.OPENROUTER -> if (forPhoto) {
-                current.copy(openRouterModel = next)
-            } else if (current.openRouterTextModel.isNotBlank()) {
-                current.copy(openRouterTextModel = next)
-            } else {
-                current.copy(openRouterModel = next)
-            }
-            AiProvider.GEMINI -> if (forPhoto) {
-                current.copy(geminiModel = next)
-            } else if (current.geminiTextModel.isNotBlank()) {
-                current.copy(geminiTextModel = next)
-            } else {
-                current.copy(geminiModel = next)
-            }
-            AiProvider.OLLAMA -> if (forPhoto) {
-                current.copy(ollamaModel = next)
-            } else if (current.ollamaTextModel.isNotBlank()) {
-                current.copy(ollamaTextModel = next)
-            } else {
-                current.copy(ollamaModel = next)
-            }
-            AiProvider.CUSTOM -> if (forPhoto) {
-                current.copy(customModel = next)
-            } else if (current.customTextModel.isNotBlank()) {
-                current.copy(customTextModel = next)
-            } else {
-                current.copy(customModel = next)
-            }
-            AiProvider.OPENAI -> return
-        }
-        settingsRepository.save(updated)
-        val label = if (forPhoto) str(R.string.log_hub_photo) else str(R.string.vm_text)
-        _analysisState.update {
-            it.copy(userMessage = str(R.string.vm_model_unavailable_switched, label, next))
         }
     }
 
@@ -5000,15 +4923,11 @@ class MainViewModel(
      * Includes optional Health Connect hydration/sleep when those import toggles are on.
      */
     private suspend fun buildUserStateContext(): String {
-        val state = dashboardState.value
-        val profile = state.profile
+        val profile = dashboardState.value.profile
         return JSONObject().apply {
-            put("date", _selectedDate.value)
             put("age", profile?.age ?: JSONObject.NULL)
             put("sex", profile?.sex ?: JSONObject.NULL)
             put("weight_kg", profile?.weightKg ?: JSONObject.NULL)
-            put("daily_target_calories", state.targetCalories)
-            put("remaining_calories_today", state.remainingCalories)
         }.toString()
     }
 

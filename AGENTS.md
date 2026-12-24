@@ -126,28 +126,29 @@ progress charts, editable meal review, and reusable food presets.
   HTTP allowed (`usesCleartextTraffic=true`). Legacy dedicated OpenAI provider migrates here on load.
 - Config is **runtime** via Settings screen (DataStore), not compile-time. `BuildConfig`
   (`OPENROUTER_API_KEY`, `AI_MODEL` from `local.properties`) only seeds first-run defaults.
-- Multiple API keys per provider (Settings chips). **Auto failover** (default on): same model →
-  next key → other models on the **same** preferred platform only. Never switches platforms;
-  if all keys/models fail, the error is surfaced and the user must change platform in Settings.
-  Auto off: selected model only (no model/platform change); still rotates API keys on failure,
-  Auto off: selected model only (no model/platform change); still rotates API keys on failure,
-  then surfaces the error. Rate-limited models are skipped until the **next UTC midnight**
-  (persisted); then newer requests try the **preferred dropdown model** first again. Saving
-  AI Settings also clears cooldowns for the preferred photo/text models so an explicit
+- Multiple API keys per provider (Settings chips). **OpenRouter:** default photo/text model is
+  `openrouter/free` (OpenRouter’s free router). **No app-side Auto failover / ladder** on
+  OpenRouter — the router picks free backends; FitBuddy only retries API keys. Dropdown lists
+  the live free catalog from `/models` (`openrouter/free` first, then A–Z); Settings always
+  re-queries that catalog (no stale cache). **Other providers — Auto failover** (default on):
+  same model → next key → other models on the **same** preferred platform only. Never switches
+  platforms; if all keys/models fail, the error is surfaced and the user must change platform
+  in Settings. Auto off: selected model only (no model/platform change); still rotates API keys
+  on failure, then surfaces the error. Rate-limited models are skipped until the **next UTC
+  midnight** (persisted); then newer requests try the **preferred dropdown model** first again.
+  Saving AI Settings also clears cooldowns for the preferred photo/text models so an explicit
   selection is retried immediately (green “active” lines are reset to those picks on save).
   Green “active” lines show the last successful model without changing the dropdown. **Show paid
   models** (off by default) lists paid OpenRouter/Gemini models too, turns **Auto failover off**
   for that provider (manual pick), and disables Refresh reachability probes. Turning paid off
-  restores Auto on. OpenAI stays paid-only with its curated catalog. While paid is on, the model
-  dropdowns do **not** auto-refresh (the list only loads on the Refresh button) to avoid hitting
-  paid endpoints unprompted. Selecting the OpenAI endpoint auto-enables paid mode, and the
-  vision/text dropdowns fall back to curated OpenAI defaults (`OpenAiCatalog`) so at least GPT-4o
-  is always offered even before a Refresh. Auto failover uses
-  `config/failover_ladders.json` via [FailoverLadders]:
-  selected model first, then the approved free ladder filtered to the live catalog; other
-  catalog models last. Defaults are ladder heads. Re-benchmark via `skills/benchmark-free-models`
-  when free catalogs change — edit the JSON config only; never restore catalog “intelligence”
-  ranking.
+  restores Auto on (except OpenRouter, which stays without Auto). OpenAI stays paid-only with
+  its curated catalog. While paid is on, the model dropdowns do **not** auto-refresh (the list
+  only loads on the Refresh button) to avoid hitting paid endpoints unprompted. Selecting the
+  OpenAI endpoint auto-enables paid mode, and the vision/text dropdowns fall back to curated
+  OpenAI defaults (`OpenAiCatalog`) so at least GPT-4o is always offered even before a Refresh.
+  Auto failover for Gemini/Ollama/etc. uses `config/failover_ladders.json` via [FailoverLadders]
+  (OpenRouter ladders are empty). Re-benchmark via `skills/benchmark-free-models` when free
+  catalogs change — edit the JSON config only; never restore catalog “intelligence” ranking.
 - If no provider is configured at all, text logs use the offline simulator (photos require a key).
 
 ## Key flows

@@ -579,22 +579,31 @@ fun SettingsScreen(
         // --- AI provider -----------------------------------------------------------------
         SettingsGroupHeader(stringResource(R.string.settings_group_ai_data))
         SettingsCard(title = stringResource(R.string.settings_ai_provider), initiallyExpanded = false) {
-            SettingToggleRow(
-                title = stringResource(R.string.settings_auto_failover),
-                checked = aiAutoFailover,
-                enabled = !showPaidModels,
-                onCheckedChange = { enabled ->
-                    aiAutoFailover = enabled
-                    // Persist immediately; leave other draft AI fields for Save AI Settings.
-                    onSaveQuiet(settings.withAutoFailover(provider, enabled))
-                },
-                hintTitle = stringResource(R.string.settings_auto_failover),
-                hint = if (showPaidModels) {
-                    stringResource(R.string.settings_unavailable_while_show_paid_models_pick_one)
-                } else {
-                    stringResource(R.string.settings_when_fitbuddy_tries_other_api_keys_then)
-                }
-            )
+            // OpenRouter: no app-side model failover — openrouter/free routes among free models.
+            if (provider == AiProvider.OPENROUTER) {
+                Text(
+                    text = stringResource(R.string.settings_openrouter_routing_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                SettingToggleRow(
+                    title = stringResource(R.string.settings_auto_failover),
+                    checked = aiAutoFailover,
+                    enabled = !showPaidModels,
+                    onCheckedChange = { enabled ->
+                        aiAutoFailover = enabled
+                        // Persist immediately; leave other draft AI fields for Save AI Settings.
+                        onSaveQuiet(settings.withAutoFailover(provider, enabled))
+                    },
+                    hintTitle = stringResource(R.string.settings_auto_failover),
+                    hint = if (showPaidModels) {
+                        stringResource(R.string.settings_unavailable_while_show_paid_models_pick_one)
+                    } else {
+                        stringResource(R.string.settings_when_fitbuddy_tries_other_api_keys_then)
+                    }
+                )
+            }
 
             if (provider == AiProvider.OPENROUTER || provider == AiProvider.GEMINI) {
                 SettingToggleRow(
@@ -611,6 +620,9 @@ fun SettingsScreen(
                                     .withShowPaid(provider, true)
                                     .withAutoFailover(provider, false)
                             )
+                        } else if (provider == AiProvider.OPENROUTER) {
+                            // OpenRouter never uses app Auto failover.
+                            onSaveQuiet(settings.withShowPaid(provider, false))
                         } else {
                             aiAutoFailover = true
                             onSaveQuiet(
@@ -625,7 +637,7 @@ fun SettingsScreen(
                 )
             }
 
-            if (aiAutoFailover) {
+            if (provider != AiProvider.OPENROUTER && aiAutoFailover) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -2947,6 +2959,7 @@ private fun ModelDropdown(
 ) {
     // Listing models is a free/cheap metadata call (unlike the Refresh reachability probe,
     // which sends real chat completions) — auto-fetch on input change regardless of platform.
+    // OpenRouter bypasses the in-memory cache inside the ViewModel so the free list stays live.
     LaunchedEffect(provider, apiKey, baseUrl, showPaidModels) {
         onLoad(provider, apiKey, false, baseUrl, showPaidModels)
     }

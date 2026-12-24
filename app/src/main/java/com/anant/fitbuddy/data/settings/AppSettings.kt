@@ -364,8 +364,14 @@ data class AppSettings(
      */
     val lastSuccessfulBackupAt: Long = 0L
 ) {
-    /** Auto failover enabled for [p] (defaults true when not explicitly set). */
-    fun autoFailoverFor(p: AiProvider): Boolean = aiAutoFailoverByProvider[p] ?: true
+    /**
+     * Auto failover enabled for [p] (defaults true when not explicitly set).
+     * OpenRouter is always off — [DEFAULT_OPENROUTER_MODEL] (`openrouter/free`) routes among
+     * free models; FitBuddy only retries API keys on that platform.
+     */
+    fun autoFailoverFor(p: AiProvider): Boolean =
+        if (p == AiProvider.OPENROUTER) false
+        else aiAutoFailoverByProvider[p] ?: true
 
     /** Show paid models enabled for [p] (always true for OpenAI; defaults false otherwise). */
     fun showPaidFor(p: AiProvider): Boolean =
@@ -693,12 +699,12 @@ data class AppSettings(
         const val LOADING_ANIM_OFF = "off"
         const val LOADING_ANIM_RANDOM = "random"
 
-        /** Photo default — head of [FailoverLadders] PHOTO ladder for OpenRouter. */
-        val DEFAULT_OPENROUTER_MODEL: String
-            get() = FailoverLadders.preferredDefault(AiProvider.OPENROUTER, ModelCatalogModality.PHOTO)
-        /** Text default — head of OpenRouter TEXT ladder. */
-        val DEFAULT_OPENROUTER_TEXT_MODEL: String
-            get() = FailoverLadders.preferredDefault(AiProvider.OPENROUTER, ModelCatalogModality.TEXT)
+        /**
+         * OpenRouter photo/text default: Free Models Router (capability-aware routing).
+         * No app-side failover ladder — OpenRouter picks among free backends.
+         */
+        const val DEFAULT_OPENROUTER_MODEL = "openrouter/free"
+        const val DEFAULT_OPENROUTER_TEXT_MODEL = "openrouter/free"
         /** Photo default — Gemini Flash ladder head. */
         val DEFAULT_GEMINI_MODEL: String
             get() = FailoverLadders.preferredDefault(AiProvider.GEMINI, ModelCatalogModality.PHOTO)

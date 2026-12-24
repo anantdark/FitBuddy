@@ -473,6 +473,7 @@
     <string name="settings_applies_app_wide_the_mako_font">Applies app-wide. The Mako font pairs well with Mako components.</string>
     <string name="settings_apply_built_in_model_defaults">Apply built-in model defaults</string>
     <string name="settings_auto_failover">Auto failover</string>
+    <string name="settings_openrouter_routing_note">Default is openrouter/free — OpenRouter routes among free models that match your request (including photos). FitBuddy does not rotate models here; only API keys are retried on failure. The dropdown lists the live free catalog.</string>
     <string name="settings_auto_upload_on_startup">Auto-upload on startup</string>
     <string name="settings_available_for_supporters">Available for supporters</string>
     <string name="settings_backup">Backup</string>
@@ -1329,9 +1330,14 @@
 
     <!-- Privacy preview, Art. 9 consent, and onboarding backup password -->
     <string name="privacy_preview_toggle">What is sent to AI?</string>
-    <string name="privacy_preview_meal_body">Sent to %1$s: your meal/activity text or photo, date, age, sex, weight, daily calorie target, and remaining calories. Body composition, name, and full history are not sent.</string>
-    <string name="privacy_preview_progress_body">Sent to %1$s: your age, sex, height, weight, goal, activity level, 30 days of daily logs, and prior monthly averages. Your name is not sent.</string>
-    <string name="privacy_preview_free_tier_note">Note: Free AI tiers (such as Gemini unpaid API or OpenRouter free models) may log or review inputs under their own terms.</string>
+    <string name="privacy_preview_provider_header">Sent to %1$s</string>
+    <string name="privacy_preview_meal_item_input">Your meal or activity text / photo</string>
+    <string name="privacy_preview_meal_item_profile">Age, sex, and weight (only to estimate exercise burn)</string>
+    <string name="privacy_preview_meal_not_sent">Not sent: name, calorie targets, body composition, or log history.</string>
+    <string name="privacy_preview_progress_item_profile">Age, sex, height, weight, goal, and activity level</string>
+    <string name="privacy_preview_progress_item_logs">30 days of daily logs and prior monthly averages</string>
+    <string name="privacy_preview_progress_not_sent">Not sent: your name or API keys.</string>
+    <string name="privacy_preview_free_tier_note">Free AI tiers (e.g. Gemini unpaid API, OpenRouter free models) may log or review inputs under their own terms.</string>
     <string name="onboarding_first_name_optional">First name (optional)</string>
     <string name="onboarding_privacy_consent_title">Privacy &amp; health data</string>
     <string name="onboarding_privacy_consent_body">Your health records stay on this device. When you use AI logging or insights, only the required context is sent to the AI provider you selected.</string>

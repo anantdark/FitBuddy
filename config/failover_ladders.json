@@ -1,23 +1,20 @@
 {
-  "version": 3,
-  "updated": "2026-08-05",
-  "source": "manual free-model review (Gemini text: flash-lite-latest default)",
+  "version": 6,
+  "updated": "2026-12-24",
+  "source": "OpenRouter: openrouter/free only. Gemini: live free Flash catalog (Dec 2026) — text lite-first, photo full-flash newest-first; no local benchmark",
   "text": {
-    "OPENROUTER": [
-      "inclusionai/ling-3.0-flash:free",
-      "google/gemma-4-26b-a4b-it:free",
-      "nvidia/nemotron-3-super-120b-a12b:free",
-      "poolside/laguna-xs-2.1:free",
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "nvidia/nemotron-3-nano-30b-a3b:free"
-    ],
+    "OPENROUTER": [],
     "GEMINI": [
       "gemini-flash-lite-latest",
       "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite",
-      "gemini-3.6-flash",
-      "gemini-3-flash-preview",
       "gemini-flash-latest",
+      "gemini-3.8-flash",
+      "gemini-3.7-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash-lite",
       "gemini-2.5-flash"
     ],
     "OLLAMA": [
@@ -38,22 +35,19 @@
     "CUSTOM": []
   },
   "photo": {
-    "OPENROUTER": [
-      "google/gemma-4-26b-a4b-it:free",
-      "inclusionai/ling-3.0-flash:free",
-      "nvidia/nemotron-3-super-120b-a12b:free",
-      "nvidia/nemotron-3-nano-30b-a3b:free",
-      "nvidia/nemotron-3-ultra-550b-a55b:free"
-    ],
+    "OPENROUTER": [],
     "GEMINI": [
       "gemini-flash-latest",
+      "gemini-3.8-flash",
+      "gemini-3.7-flash",
       "gemini-3.6-flash",
       "gemini-3.5-flash",
       "gemini-3-flash-preview",
       "gemini-2.5-flash",
+      "gemini-flash-lite-latest",
       "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite",
-      "gemini-flash-lite-latest"
+      "gemini-2.5-flash-lite"
     ],
     "OLLAMA": [
       "gemma4:31b",

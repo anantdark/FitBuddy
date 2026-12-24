@@ -67,6 +67,8 @@ class RemoteAiDataSource(
 
     private companion object {
         const val OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+        /** Capability-aware free router; preferred OpenRouter default for text and photo. */
+        const val OPENROUTER_FREE_ROUTER = "openrouter/free"
         const val GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
         const val MAX_RETRIES = 2
         const val BASE_BACKOFF_MS = 1_500L
@@ -295,13 +297,11 @@ class RemoteAiDataSource(
 
         val cleanJson = stripCodeFences(rawContent)
         if (!looksLikeJson(cleanJson)) {
-            // Some OpenRouter model ids are routers/aliases (e.g. "openrouter/free") that load
-            // balance across ANY free model on the platform, including non-chat ones (safety
-            // classifiers, text-only models) that never return our JSON schema.
+            // Upstream returned a non-JSON body (safety classifier, refuse text, etc.).
+            // Auto failover will try the next model; surface a clear message if all fail.
             throw IllegalStateException(
                 "The selected model replied with plain text instead of JSON, so it can't be used " +
-                    "here. If you're using a router alias like \"openrouter/free\", " +
-                    "pick a specific model from the dropdown in Settings instead."
+                    "here. Try again, or pick a different model in Settings."
             )
         }
         return cleanJson
@@ -488,7 +488,8 @@ class RemoteAiDataSource(
 
     /**
      * Fetches the OpenRouter model catalog and returns vision-capable models (free by default,
-     * or free+paid when [includePaid]), ordered by [FailoverLadders] then A–Z.
+     * or free+paid when [includePaid]). Live catalog order: [OPENROUTER_FREE_ROUTER] first,
+     * then remaining ids A–Z (no app failover ladder).
      */
     suspend fun fetchFreeVisionModels(
         apiKey: String,
@@ -499,13 +500,14 @@ class RemoteAiDataSource(
         val mapped = response.data
             .filter { (includePaid || it.isFree) && it.supportsVision && !isUnsuitableModel(it) }
             .map { ModelOption(id = it.id, displayName = it.name ?: it.id) }
-        return orderByFailoverLadder(AiProvider.OPENROUTER, ModelCatalogModality.PHOTO, mapped)
+        return orderOpenRouterCatalog(mapped)
     }
 
     /**
      * Excludes models that can't be used for our chat-JSON meal analysis:
-     * - OpenRouter router/meta aliases (e.g. "openrouter/auto", "openrouter/free") that load
-     *   balance across ANY backend model, including unsuitable ones.
+     * - OpenRouter meta aliases other than [OPENROUTER_FREE_ROUTER] (e.g. "openrouter/auto").
+     *   `openrouter/free` is allowed — it routes to free models that match request features
+     *   (vision, tools, etc.).
      * - Content-safety / moderation / guard classifiers (e.g. "nvidia/nemotron-3.5-content-safety",
      *   "meta-llama/llama-guard-4-12b", "google/shieldgemma-*") which reply with a verdict label,
      *   not the requested JSON schema.
@@ -517,7 +519,7 @@ class RemoteAiDataSource(
      */
     private fun isUnsuitableModel(model: ModelDto): Boolean {
         val id = model.id.lowercase()
-        if (id.startsWith("openrouter/")) return true
+        if (id.startsWith("openrouter/") && id != OPENROUTER_FREE_ROUTER) return true
         val haystack = "$id ${model.name?.lowercase().orEmpty()}"
         val badTokens = listOf(
             "safety", "moderation", "moderate", "guard", "shield", "toxic", "nsfw",
@@ -529,7 +531,7 @@ class RemoteAiDataSource(
 
     /**
      * Fetches the OpenRouter catalog and returns chat models (free by default, or free+paid when
-     * [includePaid]), ordered by [FailoverLadders] then A–Z.
+     * [includePaid]). Live catalog order: [OPENROUTER_FREE_ROUTER] first, then remaining ids A–Z.
      */
     suspend fun fetchFreeModels(
         apiKey: String,
@@ -540,7 +542,7 @@ class RemoteAiDataSource(
         val mapped = response.data
             .filter { (includePaid || it.isFree) && !isUnsuitableModel(it) }
             .map { ModelOption(id = it.id, displayName = it.name ?: it.id) }
-        return orderByFailoverLadder(AiProvider.OPENROUTER, ModelCatalogModality.TEXT, mapped)
+        return orderOpenRouterCatalog(mapped)
     }
 
     /**
@@ -763,6 +765,19 @@ class RemoteAiDataSource(
         val byId = models.associateBy { it.id }
         return FailoverLadders.orderCatalog(provider, modality, models.map { it.id })
             .mapNotNull { byId[it] }
+    }
+
+    /**
+     * OpenRouter dropdown order: Free Models Router first (default), then the live free
+     * catalog A–Z. No curated ladder — the list mirrors what OpenRouter returns now.
+     */
+    private fun orderOpenRouterCatalog(models: List<ModelOption>): List<ModelOption> {
+        if (models.isEmpty()) return models
+        val router = models.filter { it.id.equals(OPENROUTER_FREE_ROUTER, ignoreCase = true) }
+        val rest = models
+            .filter { !it.id.equals(OPENROUTER_FREE_ROUTER, ignoreCase = true) }
+            .sortedBy { it.id.lowercase() }
+        return router + rest
     }
 
     /** Some models wrap JSON in ```json ... ``` fences; strip them before parsing. */

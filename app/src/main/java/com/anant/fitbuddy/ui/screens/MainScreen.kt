@@ -1936,7 +1936,6 @@ private fun TextLogDialog(
     onSubmit: (String) -> Unit
 ) {
     var text by remember { mutableStateOf("") }
-    var showPrivacyPreview by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.main_describe_it)) },
@@ -1954,28 +1953,14 @@ private fun TextLogDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.size(8.dp))
-                TextButton(
-                    onClick = { showPrivacyPreview = !showPrivacyPreview },
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.privacy_preview_toggle),
-                        style = androidx.compose.material3.MaterialTheme.typography.labelMedium
-                    )
-                }
-                if (showPrivacyPreview) {
-                    Text(
-                        text = stringResource(R.string.privacy_preview_meal_body, aiProviderLabel),
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.size(4.dp))
-                    Text(
-                        text = stringResource(R.string.privacy_preview_free_tier_note),
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                com.anant.fitbuddy.ui.components.AiPrivacyPreview(
+                    aiProviderLabel = aiProviderLabel,
+                    includedItems = listOf(
+                        stringResource(R.string.privacy_preview_meal_item_input),
+                        stringResource(R.string.privacy_preview_meal_item_profile)
+                    ),
+                    notSentText = stringResource(R.string.privacy_preview_meal_not_sent)
+                )
             }
         },
         confirmButton = {

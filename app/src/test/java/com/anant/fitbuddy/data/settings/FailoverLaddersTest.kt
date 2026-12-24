@@ -9,13 +9,14 @@ class FailoverLaddersTest {
 
     @Test
     fun `selected model stays first even if not on ladder`() {
+        // OpenRouter has an empty ladder — order is selected, then catalog A–Z.
         val order = FailoverLadders.buildAttemptOrder(
             AiProvider.OPENROUTER,
             ModelCatalogModality.TEXT,
             selected = "custom/my-model:free",
             catalogIds = listOf(
                 "google/gemma-4-26b-a4b-it:free",
-                "inclusionai/ling-3.0-flash:free",
+                "openrouter/free",
                 "custom/my-model:free",
                 "zzz-other:free"
             )
@@ -24,8 +25,8 @@ class FailoverLaddersTest {
         assertEquals(
             listOf(
                 "custom/my-model:free",
-                "inclusionai/ling-3.0-flash:free",
                 "google/gemma-4-26b-a4b-it:free",
+                "openrouter/free",
                 "zzz-other:free"
             ),
             order
@@ -71,12 +72,25 @@ class FailoverLaddersTest {
     @Test
     fun `orderCatalog puts ladder head before alphabetical remainder`() {
         val ordered = FailoverLadders.orderCatalog(
+            AiProvider.GEMINI,
+            ModelCatalogModality.TEXT,
+            listOf("zzz-flash", "gemini-flash-lite-latest", "aaa-flash")
+        )
+        assertEquals("gemini-flash-lite-latest", ordered.first())
+        assertEquals(
+            listOf("gemini-flash-lite-latest", "aaa-flash", "zzz-flash"),
+            ordered
+        )
+    }
+
+    @Test
+    fun `openrouter orderCatalog is alphabetical when ladder empty`() {
+        val ordered = FailoverLadders.orderCatalog(
             AiProvider.OPENROUTER,
             ModelCatalogModality.TEXT,
-            listOf("zzz:free", "inclusionai/ling-3.0-flash:free", "aaa:free")
+            listOf("zzz:free", "openrouter/free", "aaa:free")
         )
-        assertEquals("inclusionai/ling-3.0-flash:free", ordered.first())
-        assertEquals(listOf("inclusionai/ling-3.0-flash:free", "aaa:free", "zzz:free"), ordered)
+        assertEquals(listOf("aaa:free", "openrouter/free", "zzz:free"), ordered)
     }
 
     @Test
@@ -92,10 +106,8 @@ class FailoverLaddersTest {
 
     @Test
     fun `defaults match ladder heads`() {
-        assertEquals(
-            FailoverLadders.preferredDefault(AiProvider.OPENROUTER, ModelCatalogModality.TEXT),
-            AppSettings.DEFAULT_OPENROUTER_TEXT_MODEL
-        )
+        assertEquals("openrouter/free", AppSettings.DEFAULT_OPENROUTER_TEXT_MODEL)
+        assertEquals("openrouter/free", AppSettings.DEFAULT_OPENROUTER_MODEL)
         assertEquals(
             FailoverLadders.preferredDefault(AiProvider.GEMINI, ModelCatalogModality.TEXT),
             AppSettings.DEFAULT_GEMINI_TEXT_MODEL
@@ -104,10 +116,8 @@ class FailoverLaddersTest {
             FailoverLadders.preferredDefault(AiProvider.OLLAMA, ModelCatalogModality.TEXT),
             AppSettings.DEFAULT_OLLAMA_TEXT_MODEL
         )
-        assertEquals(
-            FailoverLadders.preferredDefault(AiProvider.OPENROUTER, ModelCatalogModality.PHOTO),
-            AppSettings.DEFAULT_OPENROUTER_MODEL
-        )
         assertTrue(FailoverLadders.TEXT[AiProvider.OLLAMA]!!.isNotEmpty())
+        assertTrue(FailoverLadders.TEXT[AiProvider.OPENROUTER].isNullOrEmpty())
+        assertTrue(FailoverLadders.PHOTO[AiProvider.OPENROUTER].isNullOrEmpty())
     }
 }

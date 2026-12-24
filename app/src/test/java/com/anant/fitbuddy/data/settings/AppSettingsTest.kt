@@ -96,6 +96,18 @@ class AppSettingsTest {
     }
 
     @Test
+    fun `openrouter auto failover is always off`() {
+        val settings = AppSettings(
+            provider = AiProvider.OPENROUTER,
+            aiAutoFailoverByProvider = mapOf(AiProvider.OPENROUTER to true)
+        )
+        assertFalse(settings.autoFailoverFor(AiProvider.OPENROUTER))
+        assertFalse(settings.aiAutoFailover)
+        assertEquals("openrouter/free", AppSettings.DEFAULT_OPENROUTER_MODEL)
+        assertEquals("openrouter/free", AppSettings.DEFAULT_OPENROUTER_TEXT_MODEL)
+    }
+
+    @Test
     fun `openrouter auth header only present when key set`() {
         val noKey = AppSettings(provider = AiProvider.OPENROUTER, openRouterApiKey = "")
         assertNull(noKey.authHeader)
