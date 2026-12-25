@@ -1,0 +1,8 @@
+• feat: stronger privacy controls for AI data, backups and telemetry
+• feat: add auto-refresh toggle and group settings into clear sections
+• feat: refresh personalized calorie targets every two weeks
+• feat: add smart notification that skips the daily reminder once food is logged
+• feat: sort supporters by donation amount, highest first
+• fix: default OpenRouter to free router and refresh Gemini models
+• fix: send less data to AI and clarify what is shared
+• fix: delete shared b
